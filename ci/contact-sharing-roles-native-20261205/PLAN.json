@@ -1,0 +1,155 @@
+{
+  "status": "SOURCE_ONLY_UNRUN_FOCUSED12_NO_PRODUCTION_OR_DELIVERY",
+  "client_date": "2026-12-06",
+  "operations_parent": "9eae444ae8f346251c859ba3d4a443f4fe4147ab",
+  "operations_parent_tree": "f249abbf126947b57160a715142fdeaf09e2928e",
+  "ref": "codex-ci-contact-sharing-roles-native-20261205",
+  "inherited_paths": 461,
+  "total_paths": 466,
+  "new_paths": 5,
+  "application": {
+    "commit": "4437dff3d1ab796105784d194488b971bba7194b",
+    "tree": "8da46baa6423bd146bda477ab7a029c4093516c7",
+    "parent": "e4d1c21883557ea743e427d588e7e194bb6dd961",
+    "parent_tree": "601e9ae2b19c6591f564ea8d3ab1e077bb74a757",
+    "old_paths": 356,
+    "paths": 360,
+    "files": {
+      "main.py": {
+        "tuple": "100644 blob 3f7508f3bb696b14639191d22597da1e6363b8e1",
+        "bytes": 9820,
+        "sha256": "e5ccd943ba3e5d31288993ed73f46201cd7dd57015019d59ce74a28843ccf256",
+        "canonical_LF": true
+      },
+      "routes/contact_sharing.py": {
+        "tuple": "100644 blob 486c8ef56775a9fdb940ff9ea759259375726b15",
+        "bytes": 2197,
+        "sha256": "598bc14e365a096e3a4c97a3ccb06d2197d6ed19dcdba8d5085fcb2fe071d0bd",
+        "canonical_LF": true
+      },
+      "schemas/contact_sharing.py": {
+        "tuple": "100644 blob a7d79265f89e0c70cb456a4e039101ceac555df6",
+        "bytes": 640,
+        "sha256": "11ff2e24029f2705e43ad424d91b93c2007310444ef811d0e6757dc012f1f0f3",
+        "canonical_LF": true
+      },
+      "services/contact_sharing.py": {
+        "tuple": "100644 blob 5e0c4f2a300f84dbad9c9c0ddb18ee9b6f0f690b",
+        "bytes": 2347,
+        "sha256": "f6d242223051eb55854912470c2b9b30f49dfa1d5b69554e4c9a73034611e2c6",
+        "canonical_LF": true
+      },
+      "tests/test_contact_sharing.py": {
+        "tuple": "100644 blob e909796242bd5310c4bd42d6cd2a1dab765f3c49",
+        "bytes": 10139,
+        "sha256": "36d6b6083103388484bc6fcc17cddd5629693461e6a8763d36bfb826c3406aff",
+        "canonical_LF": true
+      }
+    },
+    "expected_models": 98
+  },
+  "suites": {
+    "contacts": {
+      "file": "tests/test_contact_sharing.py",
+      "class": "ContactSharingTests",
+      "count": 12,
+      "sha256": "36d6b6083103388484bc6fcc17cddd5629693461e6a8763d36bfb826c3406aff",
+      "methods": [
+        "test_admin_can_review_assigned_unassigned_lead_user_and_trade_minimally",
+        "test_realtor_can_review_their_new_assigned_lead",
+        "test_realtor_cannot_review_foreign_or_unassigned_leads",
+        "test_realtor_can_review_their_assigned_client_but_not_another",
+        "test_realtor_cannot_review_private_trade_or_unassigned_staff_contact",
+        "test_current_lead_reassignment_revokes_the_next_preview",
+        "test_current_client_reassignment_revokes_preview_and_list",
+        "test_current_actor_role_change_revokes_contact_access",
+        "test_authentication_verified_active_and_role_are_required",
+        "test_client_page_is_bounded_stable_and_only_currently_assigned",
+        "test_client_search_treats_wildcards_literally_and_never_broadens_scope",
+        "test_invalid_identifiers_filters_and_foreign_kinds_are_finite"
+      ],
+      "all_source_methods": [
+        "test_admin_can_review_assigned_unassigned_lead_user_and_trade_minimally",
+        "test_realtor_can_review_their_new_assigned_lead",
+        "test_realtor_cannot_review_foreign_or_unassigned_leads",
+        "test_realtor_can_review_their_assigned_client_but_not_another",
+        "test_realtor_cannot_review_private_trade_or_unassigned_staff_contact",
+        "test_current_lead_reassignment_revokes_the_next_preview",
+        "test_current_client_reassignment_revokes_preview_and_list",
+        "test_current_actor_role_change_revokes_contact_access",
+        "test_authentication_verified_active_and_role_are_required",
+        "test_client_page_is_bounded_stable_and_only_currently_assigned",
+        "test_client_search_treats_wildcards_literally_and_never_broadens_scope",
+        "test_invalid_identifiers_filters_and_foreign_kinds_are_finite"
+      ]
+    }
+  },
+  "helper_pins": {
+    "ci/native-inbox/verify.py": "388fcae33bf63234df9739ac7405c1a2d49b4914af2a32d56e9023fdb7ed144e",
+    "ci/social-groups-browser/serve_social_groups_fixture.py": "e0c5f0971c7c13ed47063907f01fa6ef01590b00fa2855eb1ecb16a38b99463e",
+    "ci/social-groups-native/catalog.py": "5869dcbd30dc659a649fc6c2bbbe2de1337904ef11e4b91d6ad1992ef7ea9c2f",
+    "ci/social-groups-native/records.py": "bffdf8900f286079807ba43e8db5c09160caaf139b1e934449b90e577c1cb5cf",
+    "ci/assignment-notifications-native/verify.py": "3241db2946da0f331fe1b8beb3f256ba8e1911a50384166a7a9f59ee00c1519e",
+    "ci/assignment-notifications-native/PLAN.json": "4a5bc624072da4c10661a48c420a2696f25cf24f877aa67ca3f84822b1117a6e",
+    "ci/public-assistant-http-native/verify.py": "0ae8aaffda6da60e24fba609ffdf595cce9658905fb646d3728ffc864eecb6d0"
+  },
+  "runtime": {
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+    "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "pydantic": "2.8.0",
+    "client_memory_MiB": 1536,
+    "client_pids": 192,
+    "client_tmpfs_MiB": 128,
+    "postgres_memory_MiB": 768,
+    "postgres_pids": 96,
+    "postgres_tmpfs_MiB": 384,
+    "phase_seconds": 180,
+    "workflow_minutes": 40,
+    "all_clients_readonly_capdrop_all": true,
+    "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+    "httpx": "0.27.0"
+  },
+  "database": {
+    "name": "ildr_platform_test_20261025",
+    "host": "127.0.0.1",
+    "port": 55449,
+    "marker": "ildr-contact-sharing-roles-ci:<nonce>",
+    "class_schema": "contact_sharing_test_<uuidhex>",
+    "model_created_only": true,
+    "genuine99_or108_migration_claim": false
+  },
+  "execution": "One fresh nonce-marked network-none database and one98-model random schema. Actual JWT/auth/current assignment SQL and actual private routes through one in-process TestClient; main/lifespan forbidden. The wrapper forwards original GET scope/receive/send without fabricating responses. No seed/migrations/old10/18/593 rerun.",
+  "preservation": "Original empty public relations/catalog/sequences/security/roles/namespaces/postmaster must be exact after whole class teardown; host separately checks stopped nonOOM client, nonce-marked DBdrop/absence, unchanged nonOOMPG and owned container/image/scratch cleanup.",
+  "guards": "Provider patches and strict fixed-loopback PG/socket guards unchanged; zero MockTransport/liveprovider/external sockets; no provider credentials or runtime secrets. Exact runtime/dependency inventory reused.",
+  "limits": [
+    "Source only; all12 definitions unrun. Not real TCP browser/cookie/mobile acceptance, real contact delivery, genuine99/108 migration or production audit.",
+    "Model-created98 count independently source-derived from distinct model __tablename__ constants and must be actual98 at import time.",
+    "Existing original20 backup helpers, old57 files, oldCI proofs and applicationsource untouched; Root alone firstpushes/runs/publishes."
+  ],
+  "local_checks": {
+    "status": "PASS_STDLIB_SOURCE_PARSER_CONTROLS_ONLY",
+    "client_date": "2026-12-06",
+    "positive_complete_receipt": 1,
+    "negative_refusals": 71,
+    "result_keys": 27,
+    "Python_AST_files": 2,
+    "embedded_Python_AST": 1,
+    "connection_guard_and_public_objects_AST_exact_parent": true,
+    "model_source_distinct_table_count": 98,
+    "unit_definitions": 12,
+    "unit_tests_executed": 0,
+    "app_HTTPX_Pydantic_DB_browser_provider_runtime": false,
+    "Bash_syntax": "UNRUN locally; workflow requires bash-n before execution",
+    "source_claim": "Parser controls do not run or prove product tests, PG, process limits or live authorization.",
+    "receipt": {
+      "path": "outputs/contact-sharing-roles-native-hosted-20261205/SOURCE-CONTROLS.json",
+      "bytes": 635,
+      "sha256": "9c3317f3e61ccd1565f85c394e4710e5a0622344626bb82fa438d7289096df55"
+    }
+  }
+}
