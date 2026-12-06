@@ -1,0 +1,132 @@
+{
+  "status": "SOURCE_ONLY_BROWSER_FOCUSED_DIAGNOSTICS_UNRUN",
+  "parent": "5cf3952b114e4220db0d70a9825e467a16c51953",
+  "parent_tree": "8a8ea1a678442ffa0a78be33d3b2b84ad0ae2fa5",
+  "ref": "codex-ci-internal-assistant-browser-diagnostics-20261206",
+  "namespace": "ci/internal-assistant-browser-diagnostics-20261206",
+  "new_paths": [
+    ".github/workflows/internal-assistant-browser-diagnostics-20261206.yml",
+    "ci/internal-assistant-browser-diagnostics-20261206/PLAN.json",
+    "ci/internal-assistant-browser-diagnostics-20261206/verify-source.py",
+    "ci/internal-assistant-browser-diagnostics-20261206/source-manifest.json",
+    "ci/internal-assistant-browser-diagnostics-20261206/run-hosted.sh",
+    "ci/internal-assistant-browser-diagnostics-20261206/result.py",
+    "ci/internal-assistant-browser-diagnostics-20261206/serve-fixture.mjs",
+    "ci/internal-assistant-browser-diagnostics-20261206/run-browser.mjs",
+    "ci/internal-assistant-browser-diagnostics-20261206/prepare-browser.py"
+  ],
+  "old_paths": 505,
+  "final_paths": 514,
+  "frontend": {
+    "commit": "a00441dcacf65f7449e5ab0e5b0cd3f1e4ed1bca",
+    "tree": "0c004af34735db8d6b09574f8fa6af69572c3fbe",
+    "paths": 655,
+    "parent": "6a89815bdb514ebbc47e718b12369aed8d83abd3"
+  },
+  "source_manifest_sha256": "0851bd69ad6a68fb45e58db9ed9e9cf27b4de2399a1bd90789e9e49ac12b586d",
+  "test_leaf": "tests/internal-assistant.test.cjs",
+  "test_cases": 0,
+  "test_full633_replay": false,
+  "typecheck": "NOT_RUN; current a004 standaloneTSC credited from47712248272",
+  "builds": [
+    "fresh off Vite only to recreate cleaned browser assets",
+    "fresh on Vite only to recreate cleaned browser assets"
+  ],
+  "browser": {
+    "locales": [
+      "en",
+      "es"
+    ],
+    "journeys_each": [
+      "disabled",
+      "answer",
+      "identity_swap",
+      "late_close",
+      "late_logout",
+      "late_workspace",
+      "late_visibility",
+      "post_identity_swap"
+    ],
+    "total_journeys": 16,
+    "geometry_labels": [
+      "answer",
+      "access"
+    ],
+    "widths": [
+      320,
+      390
+    ],
+    "total_geometry": 8,
+    "contexts": 16,
+    "transport_modeling": "Owned browser fetch shim deliberately ignores cancellation only for held synthetic turn endpoints, observing actual late resolve after source controller retirement. Visibility uses explicitly modeled document.hidden event, not OS visibility proof. Workspace uses supported actual Router query/real App props on calculator to avoid unrelated page APIs.",
+    "HTTP": "Fixed synthetic Node fixture; actual production UI source, no backend/JWT/model/database proof. No actual auth cookies/accounts created.",
+    "landing_links": "fixed server citation path only; model URL remains plain text, never activated",
+    "known_external": "Only existing accounts.google.com/gsi/client GET and exact tracked fonts.googleapis.com/css2 stylesheet URL GET are recognized and always aborted before dispatch; all other external attempts fail. No arbitrary fonts.gstatic.com paths allowed.",
+    "user_data": "synthetic fixed UUIDs/names only; bounded nonce fixture files owner0600/read-only mounts; no real users or secrets",
+    "diagnostic": "Strict finite final counters/class totals emitted before combined isolation gate; failure parser preserves only validated numeric counters, stage/reason, no raw URL or error text."
+  },
+  "runtime": {
+    "node_image": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "browser_image": "mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0",
+    "playwright_core": "1.64.1 exact accepted SHA512 npm tarball",
+    "node_memory_swap_bytes": 8589934592,
+    "browser_memory_swap_bytes": 2147483648,
+    "fixture_memory_swap_bytes": 201326592,
+    "pids": 256,
+    "nano_cpus": 2000000000,
+    "read_only_roots": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges:true"
+    ],
+    "install_network": "bridge only for existing npmci ignore-scripts lock",
+    "runtime_network": "none; browser shares fixture loopback namespace",
+    "Node_heap_MiB": 1536,
+    "workflow_minutes": 40,
+    "provider_calls": 0
+  },
+  "protocol_reference": {
+    "backend": "1f839fffac302672669d6ea5d9c53b34d61797a1",
+    "bytes": 2937,
+    "sha256": "9bfac09297828d87a01bde451459872b1b36e3ccb5252d5a9beda2d40daacfe2",
+    "session_user_id": true,
+    "CORS_CSRF_header_expected": true,
+    "no_backend_checkout_or_activation": true
+  },
+  "source_preservation": "All505 parent paths immutable; exact unchanged a004655 source rehashed before/after install and both fresh Vite preparation phases and browser. No Node16 or TSC invocation.",
+  "cleanup": "Same accepted fixed-run labels and owned nonce marker; stop/process/OOM/cap checks, all labeled containers removed and absent, exact owned scratch removed. No image built; shared pinned pulled images are not deleted. No artifacts containing fixture data uploaded.",
+  "no_actions": [
+    "No local npm install, typecheck, build, browser, Docker or application/test execution",
+    "No push, dispatch, rerun or real HTTP/provider/DB call",
+    "No actual feature flag/provider/billing/settings/security changes"
+  ],
+  "source_correction": "Applicationa004 unchanged. Probe-only known static stylesheet classification plus strict bounded final counters; original unknown/external-write/page-error/context/totalblocked<=64 isolation requirements preserved.",
+  "credited_test_cases": 16,
+  "prior_verified_credit": {
+    "run": 47712248272,
+    "attempt": 1,
+    "job": 146280406238,
+    "frontend": "a00441dcacf65f7449e5ab0e5b0cd3f1e4ed1bca",
+    "tests": 16,
+    "standalone_tsc": true,
+    "Viteoff_on": true,
+    "qualification": "These phases passed in otherwise failed browser run; no overall acceptance claimed. Rawdist was removed by verifiedcleanup, so fresh Vite prep is necessary; no16/TSC rerun."
+  },
+  "external_get_classes": [
+    {
+      "name": "google_bootstrap",
+      "origin": "https://accounts.google.com",
+      "path": "/gsi/client",
+      "basis": "Existing reviewed bootstrap class, tracked main uses GoogleOAuthProvider; unchanged match semantics."
+    },
+    {
+      "name": "font_stylesheet",
+      "url": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,800;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2",
+      "basis": "Exact a004 tracked dashboard index.html stylesheet href; query bound exactly."
+    }
+  ]
+}
