@@ -20,6 +20,8 @@ DEADLINE_SECONDS = 15
 MAX_REQUEST_BYTES = 48 * 1024
 MAX_RESPONSE_BYTES = 64 * 1024
 _TOOLS = frozenset({"feature_help", "search_public_listings", "read_public_listing"})
+_INTERNAL_TOOLS = frozenset({"internal_actor_context", "internal_feature_help", "search_public_listings",
+                            "read_public_listing", "internal_my_listings", "internal_projects", "internal_lead_work"})
 _IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,100}\Z")
 _MODEL = re.compile(r"[a-z0-9_.-]+/[a-zA-Z0-9_.:-]{1,100}\Z")
 
@@ -105,11 +107,13 @@ def _text(value, limit=16000):
     return value
 
 
-def _tool_specs(tools):
-    _need(type(tools) is tuple and 1 <= len(tools) <= 3)
+def _tool_specs(tools, *, internal=False):
+    _need(type(internal) is bool)
+    allowed = _INTERNAL_TOOLS if internal else _TOOLS
+    _need(type(tools) is tuple and 1 <= len(tools) <= (7 if internal else 3))
     specs = {}
     for tool in tools:
-        _need(type(tool) is Tool and tool.name in _TOOLS and tool.name not in specs)
+        _need(type(tool) is Tool and tool.name in allowed and tool.name not in specs)
         schema = _json(tool.parameters_json, 8192)
         _need(type(schema) is dict and schema.get("type") == "object"
               and type(schema.get("properties")) is dict and len(schema["properties"]) <= 32
@@ -188,7 +192,7 @@ def _response(raw, binding, specs, seen):
     return Step("text", text=_text(message.get("content"), 6000))
 
 
-async def complete(binding, messages, tools, *, prior_call_ids=frozenset(), transport=None):
+async def _complete(binding, messages, tools, *, prior_call_ids=frozenset(), transport=None, internal=False):
     """One request, no retry, no tool execution and no grants from model JSON.
 
     Binding/messages/tools are trusted server inputs, never a public request DTO.
@@ -206,7 +210,7 @@ async def complete(binding, messages, tools, *, prior_call_ids=frozenset(), tran
         _need(type(prior_call_ids) is frozenset and len(prior_call_ids) <= 32
               and all(type(i) is str and _IDENTIFIER.fullmatch(i) for i in prior_call_ids))
         _need(transport is None or isinstance(transport, httpx.MockTransport))
-        specs = _tool_specs(tools)
+        specs = _tool_specs(tools, internal=internal)
         history, history_ids = _messages(messages, specs)
         body = _encoded({"model": binding.model, "messages": history, "tools": list(specs.values()),
                          "tool_choice": "auto", "parallel_tool_calls": False, "stream": False,
@@ -248,3 +252,13 @@ async def complete(binding, messages, tools, *, prior_call_ids=frozenset(), tran
         raise GatewayError("invalid_gateway_protocol") from None
     except Exception:
         raise GatewayError("gateway_unavailable") from None
+
+
+async def complete(binding, messages, tools, *, prior_call_ids=frozenset(), transport=None):
+    """Existing public profile: exactly the original three permitted names."""
+    return await _complete(binding, messages, tools, prior_call_ids=prior_call_ids, transport=transport, internal=False)
+
+
+async def complete_internal(binding, messages, tools, *, prior_call_ids=frozenset(), transport=None):
+    """Trusted internal server entry; no client-selectable tool profile."""
+    return await _complete(binding, messages, tools, prior_call_ids=prior_call_ids, transport=transport, internal=True)

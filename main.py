@@ -215,6 +215,8 @@ app.include_router(transaction_documents.router)
 app.include_router(chat.router)
 from routes import public_assistant_http
 app.include_router(public_assistant_http.router)
+from routes import internal_assistant
+app.include_router(internal_assistant.router)
 app.include_router(webhooks.router)
 app.include_router(stats.router)
 app.include_router(professionals.router)

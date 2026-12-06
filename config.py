@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     customer_messages_enabled: bool = False
     # Separate rollout gates; no model or public contact command is enabled by default.
     public_assistant_enabled: bool = False
+    internal_assistant_enabled: bool = False
     public_assistant_contacts_enabled: bool = False
     public_assistant_model: str = ""
     public_assistant_gateway_key: str = Field(default="", repr=False, exclude=True)
