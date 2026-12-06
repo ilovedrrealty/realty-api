@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "scope": "focused legacy99 account-assignment refresh source verification only",
+  "parent": "8d2f9045674dcd0014fb5cfc36e2557eeae8a950",
+  "parent_tree": "b8b5ea7b21cb801357897a45be6d386ce323e762",
+  "preserved_parent_paths": 487,
+  "new_paths": [
+    ".github/workflows/admin-assignment-refresh-20261206.yml",
+    "ci/admin-assignment-refresh-20261206/PLAN.json",
+    "ci/admin-assignment-refresh-20261206/prepare-browser.py",
+    "ci/admin-assignment-refresh-20261206/result.py",
+    "ci/admin-assignment-refresh-20261206/run-browser.mjs",
+    "ci/admin-assignment-refresh-20261206/run-hosted.sh",
+    "ci/admin-assignment-refresh-20261206/serve-fixture.mjs",
+    "ci/admin-assignment-refresh-20261206/source-manifest.json",
+    "ci/admin-assignment-refresh-20261206/verify-source.py"
+  ],
+  "final_paths": 496,
+  "frontend": {
+    "repository": "ilovedrrealty/iLoveDRRealty",
+    "commit": "5bf9d62b55aaffee7c1efb90b4fe3c8e952cbad1",
+    "tree": "ef6d005e598ebbb9d61c956fd0496034cd0ceb4a",
+    "paths": 606,
+    "correction_parent": "810cc826f33a34eb0f798569f247ce09ac17222e",
+    "published_base": "2f021a75eed5a8d772e3357cd5a514929f789b58"
+  },
+  "source_manifest_sha256": "4265b199fae1d1c83793ad9c68327af28492be8bb246d05809828342b3a6a69d",
+  "tests": {
+    "leaf": "tests/account-assignment-refresh.test.cjs",
+    "definitions": 10,
+    "strict_tap": true,
+    "standalone_dashboard_tsc": true,
+    "vite_builds": 1,
+    "unrelated_suite_replay": false
+  },
+  "compiled_ui": {
+    "locales": [
+      "en",
+      "es"
+    ],
+    "journeys_per_locale": [
+      "readback",
+      "read_failure",
+      "late_target"
+    ],
+    "journeys": 6,
+    "assignment_region_viewports": [
+      320,
+      390
+    ],
+    "geometries": 4,
+    "closed_contexts": 6,
+    "held_ignored_abort_late_callback": true,
+    "source_api_unchanged": true,
+    "synthetic_http_only": true,
+    "real_user_mutations": 0,
+    "backend_auth_or_email_proof": false,
+    "parent_list_field_dom_proof": false,
+    "qualification": "The published Users list renders no assigned-agent field. Panel readback/reopen/recovery and late-target retirement are actual compiled DOM checks; parent list/selectedUser setter updates are bound source and pure-controller evidence only. No React-internals instrumentation."
+  },
+  "isolation": {
+    "node_image": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "browser_image": "mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0",
+    "playwright_core": "1.64.1",
+    "npm_ci_ignore_scripts": true,
+    "node_memory_and_swap_bytes": 8589934592,
+    "browser_memory_and_swap_bytes": 2147483648,
+    "fixture_memory_and_swap_bytes": 201326592,
+    "cpus": 2,
+    "pids": 256,
+    "read_only_root": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "no_new_privileges": true,
+    "runtime_network": "none; browser shares only owned fixture namespace",
+    "install_only_network": "bridge to pinned existing registry",
+    "browser_stage_seconds": 60,
+    "browser_total_seconds": 420,
+    "workflow_minutes": 40,
+    "source_preservation_checks": true,
+    "owned_nonce_container_and_scratch_cleanup": true
+  },
+  "authorization": {
+    "root_only_first_push_and_run": true,
+    "unique_one_shot_ref": "codex-ci-admin-assignment-refresh-20261206",
+    "production_mutations": false,
+    "real_accounts_or_leads": false,
+    "database_or_provider_calls": false,
+    "credential_or_secret_reads": false,
+    "new_services_or_installs_on_owner_machine": false,
+    "publication": false
+  },
+  "actual": {
+    "functional_runtime": "UNRUN",
+    "node_syntax": "UNRUN",
+    "bash_syntax": "UNRUN",
+    "typescript": "UNRUN",
+    "vite": "UNRUN",
+    "browser": "UNRUN",
+    "source_only_python_ast_and_json": "prepared for checks"
+  }
+}
