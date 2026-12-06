@@ -1,0 +1,43 @@
+name: Isolated directory exports and scoped contact sharing frontend
+on:
+  push:
+    branches: [codex-ci-directory-share-frontend-20261205]
+permissions:
+  contents: read
+concurrency:
+  group: directory-share-frontend-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  frontend:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' &&
+      github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_attempt == 1 && github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Read exact reviewed frontend operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: frontend-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact reviewed frontend union
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilovedrrealty/iLoveDRRealty
+          ref: 3cbd91cef52e06f688cd3c6e21db0743c8c1b8c3
+          path: frontend-source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify focused contracts, standalone types and Dashboard build
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/frontend-ops/ci/directory-share-frontend-20261205/run-hosted.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/frontend-ops" "$GITHUB_WORKSPACE/frontend-source"

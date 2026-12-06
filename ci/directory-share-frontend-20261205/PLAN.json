@@ -1,0 +1,271 @@
+{
+  "status": "FROZEN_EXACT_SOURCE_UNRUN",
+  "client_date": "2026-12-06",
+  "operations": {
+    "parent": "9eae444ae8f346251c859ba3d4a443f4fe4147ab",
+    "branch": "codex-ci-directory-share-frontend-20261205",
+    "namespace": "ci/directory-share-frontend-20261205",
+    "all461_old_tuples_preserved": true,
+    "source_hashes_without_plan": {
+      ".github/workflows/directory-share-frontend-20261205.yml": "919f1012816f02bc96a51cf4647cbdcc7f95ab9aabe38d5e145f3f4ca492f4d0",
+      "ci/directory-share-frontend-20261205/verify-source.py": "56dd97f7a01b06533b849e006de8f560e29513dcbbe37cf2545220e7eb8f4863",
+      "ci/directory-share-frontend-20261205/check-result.py": "4a36d97238a209f5ae98d9022d0fd30a1a9862ca2bae56c16293c0e60ec5ffee",
+      "ci/directory-share-frontend-20261205/run-hosted.sh": "7665c1d8bf951d8bc74346e91fc995bac1dcaf145b6efbe71f095ac6563519d9"
+    }
+  },
+  "frontend": {
+    "commit": "3cbd91cef52e06f688cd3c6e21db0743c8c1b8c3",
+    "tree": "7d98b200701d78bd34bd307ad4dec8ed8c680a6e",
+    "base": "3b9434c008179a3f64893c4139c3d4a10bed6fc4",
+    "parents": [
+      "6c58455de599abdf46bc6183e917722e44ac30f4",
+      "61de6b723a46b2e7fcf03a2905e4e8777e80bef3"
+    ],
+    "base_paths": 592,
+    "current_paths": 599,
+    "overlay": {
+      "apps/dashboard/src/api/contactSharing.ts": {
+        "tuple": "100644 blob 509e7fe26c3cca9eb451dbff51d121936884c329",
+        "bytes": 3279,
+        "sha256": "d142787be9552cb7edfa6fbfb8d0e5b1e91777620ad983791440a55baec54e9d",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/components/admin/LeadDetailPanel.tsx": {
+        "tuple": "100644 blob 3d6d126b288547d5dcbc2cb738db6095b23d8ce5",
+        "bytes": 27606,
+        "sha256": "355da0d6f49fc1bdb35156980f253f4aabb8625ec150a999bafa24e462a62b39",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/components/admin/UserDetailPanel.tsx": {
+        "tuple": "100644 blob 61e830e254db96c735ddbdfbada0524057a22361",
+        "bytes": 24963,
+        "sha256": "50d9625983b906b8e40260a763616c5917f1d820eb9115e84e9cc2627cd6d83c",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/components/shared/ShareContactDialog.tsx": {
+        "tuple": "100644 blob c4461369a5fc71da86b73aa09ad43508cdf01e38",
+        "bytes": 12652,
+        "sha256": "0148095f9ca827d62aeecc80453da9f6a1c83f06b734d4d9a9dd9e771d6a2881",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/layouts/DashLayout.tsx": {
+        "tuple": "100644 blob 23167e1b9e051a5b3a1a160b85f435d06209bde6",
+        "bytes": 17631,
+        "sha256": "6bfa8fe6986cd3b5786c0884017f4ab34e87026f3a0fc1df33ee23e5de2bf7db",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/locale/en/contact_share.json": {
+        "tuple": "100644 blob e3cba227826232ac3e69359dbe677215da65d19f",
+        "bytes": 3193,
+        "sha256": "d4223e342db03f4ed1eb9b761ff2ff3e001eb05f22b605279ec11463c06a0161",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/locale/en/nav.json": {
+        "tuple": "100644 blob fe9eec937bc9092d92a45358d005474fd9f04e52",
+        "bytes": 2294,
+        "sha256": "e629ca18b2b5b0ef71846bd83550bb05a96961e6e4833f9f983a5df268bcd825",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/locale/es/contact_share.json": {
+        "tuple": "100644 blob 7660e44753504a03f19c46babda8614a81192065",
+        "bytes": 3540,
+        "sha256": "93bd1050bc57dbd424308b2ed2279fa1783eeabfabdc4aafbdd272e646baedfa",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/locale/es/nav.json": {
+        "tuple": "100644 blob 2848930f0b0531a56cd1a1fcebbff8f4745f5a63",
+        "bytes": 2654,
+        "sha256": "04f3369780d0e9dd4acf1f73ca8f34e3fac4bf6ae51675052ddd3b10c4042d11",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/pages/Dashboard.tsx": {
+        "tuple": "100644 blob 637e594480999133e680784868fc44da9b91ec76",
+        "bytes": 10649,
+        "sha256": "995b2dd0be979298b87735b025d7607092c6fcca8ccdebea0a467dff797d750d",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/pages/realtor/Clients.tsx": {
+        "tuple": "100644 blob d2fc3bcbd7253528653cd778f624e0358c2d5525",
+        "bytes": 3254,
+        "sha256": "52b498ef1b6db9199c2ce042725de2f7130ca54f9efd55e80302f4c9f7289364",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/pages/realtor/Leads.tsx": {
+        "tuple": "100644 blob a010728caf5b027df2af6046ee43fe5f8b9990b9",
+        "bytes": 19501,
+        "sha256": "9ebe58209b733813f101d597883193c66ed5915ddad60ca94fe643b64c01907c",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/pages/realtor/Pipeline.tsx": {
+        "tuple": "100644 blob 099ba4ed5b6d1ef705e9299e1e31184d0c5931e9",
+        "bytes": 9185,
+        "sha256": "120b2b429acc36ff5668974a1eb54bdbdec52df58c5624d4308b24dad3c26482",
+        "canonical_LF": true
+      },
+      "tests/contact-share.test.cjs": {
+        "tuple": "100644 blob e4cb39513195b10b3201464504500ccf40f06dad",
+        "bytes": 8045,
+        "sha256": "cef7efd860b2b91fd97c8ac539dd6fcd6d38498e71223a86636be5c5c112af3e",
+        "canonical_LF": true
+      },
+      "tests/contact-sharing-roles.test.cjs": {
+        "tuple": "100644 blob 1923e8e8349357f6a01b384d5eac6fc39d296f15",
+        "bytes": 11270,
+        "sha256": "1133dc60b1dcc864b08872178ac6c82185f35c26f0c86ae41bc09084994181c9",
+        "canonical_LF": true
+      },
+      "apps/dashboard/src/components/shared/ContactExportDialog.tsx": {
+        "tuple": "100644 blob cc7db5f009694b1217d37812ad657c9639bbf84a",
+        "bytes": 6527,
+        "sha256": "3330d735996432ccc17a1eb1ef4a565374193a92dec6ec15e7dc3dd41b4ee776",
+        "LF_only": true
+      },
+      "apps/dashboard/src/lib/contactExport.ts": {
+        "tuple": "100644 blob 018219847b26787135317c3323ae35b8572e8d70",
+        "bytes": 4992,
+        "sha256": "0f8c4c6de37db1e86f36d4812373bd1abd242dbf8d6c440721e90162b7ef676b",
+        "LF_only": true
+      },
+      "apps/dashboard/src/lib/directoryContactExport.ts": {
+        "tuple": "100644 blob dc8ae9e7013b1d563628e1ffc5584afd84985291",
+        "bytes": 3077,
+        "sha256": "687cc1a89fd46ced0c9d75be37f3122385ad624673e8e3824a2bc6e1b6b8f852",
+        "LF_only": true
+      },
+      "apps/dashboard/src/locale/en/professionals.json": {
+        "tuple": "100644 blob 2151a2babd8cb4f97078171629d08cc6119fefbb",
+        "bytes": 18419,
+        "sha256": "e85e10a8274e24993567e91efc9b142c1e65abcc0402134d5563841f5def2a95",
+        "LF_only": true
+      },
+      "apps/dashboard/src/locale/es/professionals.json": {
+        "tuple": "100644 blob 1d09270aab165f787317fc7a95af165a16376198",
+        "bytes": 20362,
+        "sha256": "d0d44e65599341d613f1fc15f91f1f299e39887e329c7daa0f217909adf2cf8d",
+        "LF_only": true
+      },
+      "apps/dashboard/src/pages/admin/TradeContacts.tsx": {
+        "tuple": "100644 blob 74d9d42319becb545614def539e51e1bb499bb44",
+        "bytes": 24681,
+        "sha256": "a682a4d434f6b5e5b8c698c66791dcfad357c5d01d2cd8a18a7f525b3e205b48",
+        "LF_only": true
+      },
+      "apps/dashboard/src/pages/shared/ProfessionalDirectory.tsx": {
+        "tuple": "100644 blob ca9bf18c9388e2aec92865b25eaebe345b946101",
+        "bytes": 17429,
+        "sha256": "a4bd73c1c866312b09b1b928d0c88ef7823de4d6f7bb82eaf6eec13f22b6cf29",
+        "LF_only": true
+      },
+      "tests/contact-export.test.cjs": {
+        "tuple": "100644 blob 58a6c837c39c181570e450328fd413ac0cf64241",
+        "bytes": 13424,
+        "sha256": "02dfae0f4a2583f52b9aad27fcafc2735eab1c0671568abfbd7a3961538ac8ba",
+        "LF_only": true
+      }
+    }
+  },
+  "tests": {
+    "expected": 26,
+    "files": {
+      "tests/contact-export.test.cjs": {
+        "sha256": "02dfae0f4a2583f52b9aad27fcafc2735eab1c0671568abfbd7a3961538ac8ba",
+        "bytes": 13424,
+        "cases": [
+          "CSV quotes multiline fields, excludes unchecked columns and neutralizes spreadsheet formulas including phones",
+          "checked export reads only checked identifiers freshly, never the full list, and rejects duplicate/mismatched IDs",
+          "filtered export walks exact bounded pages and refuses changed totals, duplicate rows or incomplete pages",
+          "cancellation after a late page prevents progress, another read and a partial result",
+          "export projections exclude owner/private/source-note canaries and preserve applied list filters",
+          "selection and output limits reject empty, oversize and repeated-column exports",
+          "actual export dialog requires a click, respects unchecked columns, and prevents duplicate in-flight downloads",
+          "actual dialog retires late downloads on changed filters, cancellation and fresh access refusal",
+          "English and Spanish export choices, fields, limits and missing-data wording stay complete"
+        ]
+      },
+      "tests/contact-sharing-roles.test.cjs": {
+        "sha256": "1133dc60b1dcc864b08872178ac6c82185f35c26f0c86ae41bc09084994181c9",
+        "bytes": 11270,
+        "cases": [
+          "fresh share API uses one minimal scoped endpoint without fetching staff feeds or supplying actor authority",
+          "private preview decoder rejects extra private keys, malformed shape and cacheable responses",
+          "assigned-client decoder rejects duplicate IDs, oversized pages and page mismatches",
+          "scoped dialog displays no cached private fields and remains unavailable after current access refusal",
+          "revocation after preview clears contact and refuses clipboard sharing",
+          "changed contact resets permission before sharing and never silently sends the new details",
+          "concurrent copy clicks share no duplicate action and closed stale refresh never copies",
+          "WhatsApp reserves a blank composer but closes it on revoked access without putting contact in its URL",
+          "withdrawing a selected field or permission during fresh verification retires every pending external action",
+          "scoped composers expose buttons without private payload hrefs or alternate anchor actions"
+        ]
+      },
+      "tests/contact-share.test.cjs": {
+        "sha256": "cef7efd860b2b91fd97c8ac539dd6fcd6d38498e71223a86636be5c5c112af3e",
+        "bytes": 8045,
+        "cases": [
+          "minimum selection shares only the explicitly projected name, never the complete lead",
+          "only checked valid contacts enter the exact preview; unsafe header data and invalid phones are excluded",
+          "national phone numbers keep their entered format in draft bodies only",
+          "email and WhatsApp links round-trip exactly, without recipient or header injection",
+          "actual React preview escapes hostile text and retains readable exact plain-text content",
+          "private lead sharing uses current scoped review for Admin and assigned Realtor leads; Owner feed stays scoped",
+          "permission, composer and clipboard feedback copy is present in both languages"
+        ]
+      }
+    },
+    "scope": "Only the exact three changed/new leaves; no broad593 rerun or attribution to another frontend."
+  },
+  "package_pins": {
+    "package.json": "be3b1828f5b10cb69bcf24d289020360c6e36da68ac9b6064a70e9ade0ec32dd",
+    "package-lock.json": "8df3c4c580c65694bc727488fc0ec02d88ab1577e5fa16c509f4897b58e60f33",
+    "apps/dashboard/package.json": "4f4587eb432013b20c771d3a045fb04b67d146794c47c007e805299d2c562a43",
+    "apps/landing/package.json": "45893e6dfebaad4d2e73f7e7d6b26f176883bc1ba8c8dc025f188cc1b4d12344"
+  },
+  "recipe": {
+    "node_image": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "checkout": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "basis": "Existing accepted ci/profile-customization-browser/run-hosted.sh install, standalone typecheck and Vite phases; new narrow source guard/process acceptance and namespace."
+  },
+  "commands": {
+    "install": "npm ci --ignore-scripts --no-audit --no-fund --include=dev --include=optional",
+    "tests": "node --test --test-reporter=tap tests/contact-export.test.cjs tests/contact-sharing-roles.test.cjs tests/contact-share.test.cjs",
+    "typecheck": "npm run typecheck --workspace=dashboard",
+    "build": "npm run build --workspace=dashboard"
+  },
+  "caps": {
+    "docker_memory_bytes": 8589934592,
+    "docker_swap_total_bytes": 8589934592,
+    "extra_swap_bytes": 0,
+    "cpus": 2,
+    "pids": 256,
+    "node_install_heap_mb": 1024,
+    "node_runtime_heap_mb": 1536,
+    "tmpfs_bytes": 134217728,
+    "install_seconds": 500,
+    "test_seconds": 360,
+    "typecheck_seconds": 360,
+    "build_seconds": 360,
+    "source_guard_seconds": 120,
+    "workflow_minutes": 45
+  },
+  "isolation": [
+    "Hosted ubuntu24.04/linuxamd64 first-new-ref push attempt1 only; contentsread; no persisted checkout credentials.",
+    "Install only uses bridge/public npm with lock integrity and ignored lifecycle scripts/no audit/no fund/no fetch retries.",
+    "Tests/types/Vite each isolated Docker networknone, environment cleared to synthetic fixed values, current UID/GID, read-only rootfs/all caps dropped/no new privileges. No host Docker socket mounted.",
+    "Tracked Git/copy full content/executable-mode preservation before/after each phase, frozen overlay/base and exact test names/hash + unchanged package pins. Reject real .env paths without reading contents.",
+    "Every phase is created/owned/attached/stopped/exited0/nonOOM under exact caps, then removed and absence checked. Remaining uniquely labeled containers and nonce-marked hosted scratch cleaned in EXIT trap.",
+    "Private logs are bounded and parsed to finite counts/file/code/process facts; assertion payloads and raw app/type/build/install logs not printed. No artifacts created."
+  ],
+  "truth_limits": [
+    "Source-only draft; all hosted npm/tests/types/build unrun.",
+    "No genuine browser/mobile/clipboard/download/cookie/auth boundary integration proof. FE tests use owned synthetic transport/DOM doubles.",
+    "No database/app server/Next build/provider/model/delivery/production deployment, current backup or new paid service.",
+    "No absolute memory headroom/CPU behavior/production Vercel entitlement claim from configured caps; actual Docker exit/nonOOM required.",
+    "Source still cannot run until Root accepted exact union and this lane receives Root plus nonauthor source review and source-firstpush."
+  ],
+  "whole_goal_complete": false,
+  "frontend_root_union_proposal": {
+    "path": "C:\\Users\\hotel\\Documents\\Codex\\2026-10-13\\i-3\\outputs\\directory-sharing-combined-20261206\\SOURCE-PROPOSAL.json",
+    "bytes": 7893,
+    "sha256": "6daf1bae5a88438a5bfefac19e056e9958aa2b478971d74c33998febfcfefdfa"
+  }
+}
