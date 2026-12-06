@@ -196,6 +196,8 @@ app.include_router(listings.router)
 app.include_router(upgrade_requests.router)
 app.include_router(admin.router)
 app.include_router(leads.router)
+from routes import contact_sharing
+app.include_router(contact_sharing.router)
 app.include_router(inquiries.router)
 app.include_router(saved_homes.router)
 app.include_router(bookings.router)
