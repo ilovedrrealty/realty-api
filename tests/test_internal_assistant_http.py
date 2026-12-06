@@ -152,6 +152,29 @@ class OwnedInternalFixture(unittest.TestCase):
 
 
 class InternalAssistantHTTPTests(OwnedInternalFixture):
+    def test_same_role_cookie_swap_reports_current_identity_and_refuses_old_csrf(self):
+        with self.factory() as db:
+            other = User(email="other-admin@example.invalid", display_name="PRIVATE-OTHER-CANARY", role="admin",
+                         email_verified=True, status="active", password_hash="PRIVATE-HASH-CANARY")
+            db.add(other); db.flush(); other_id = other.id; db.commit()
+        other_token = jwt.encode({"sub": str(other_id), "exp": datetime.now(timezone.utc) + timedelta(hours=1)},
+                                 settings.jwt_secret, algorithm="HS256")
+        client = self.client(); client.cookies.set("ildr_token", self.tokens["admin"])
+        headers = {"Origin": "http://testserver"}
+        first = client.post("/internal/assistant/session", headers=headers, json={})
+        self.assertEqual(first.status_code, 200); self.private_response(first)
+        self.assertEqual(first.json()["user_id"], str(self.ids["admin"]))
+        client.cookies.set("ildr_token", other_token)
+        second = client.post("/internal/assistant/session", headers=headers, json={})
+        self.assertEqual(second.status_code, 200); self.private_response(second)
+        self.assertEqual(second.json()["user_id"], str(other_id)); self.assertEqual(second.json()["role"], first.json()["role"])
+        self.assertNotEqual(second.json()["csrf_token"], first.json()["csrf_token"])
+        result = client.post("/internal/assistant/turn", headers={**headers, "X-Internal-Assistant-CSRF": first.json()["csrf_token"]},
+                             json={"locale": "en", "message": "Help"})
+        self.assertEqual(result.status_code, 403); self.private_response(result)
+        forged = client.post("/internal/assistant/session", headers=headers, json={"user_id": str(self.ids["admin"])})
+        self.assertEqual(forged.status_code, 422); self.private_response(forged)
+
     def test_actual_bearer_cookie_and_disabled_gate_are_private(self):
         client = self.client(); csrf = self.session(client)
         result = client.post("/internal/assistant/turn", headers=self.headers(csrf=csrf), json={"locale": "en", "message": "Help"})

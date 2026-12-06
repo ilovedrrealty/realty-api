@@ -22,6 +22,8 @@ class InternalTurnInput(InternalHTTPModel):
 
 
 class InternalSessionResponse(InternalHTTPModel):
+    # Presentation guard for same-role cookie swaps; never caller authority.
+    user_id: str = Field(pattern=r"^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$")
     csrf_token: str = Field(pattern=r"^[a-f0-9]{64}$")
     role: Role
     model_enabled: bool

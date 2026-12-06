@@ -160,7 +160,8 @@ def _perform(kind, value, authentication, csrf_values, budget):
     if kind == "session":
         if value:
             raise InternalHTTPError(422, "invalid_assistant_request")
-        return InternalSessionResponse(csrf_token=_csrf(authentication, actor), role=actor.role, model_enabled=model_enabled()).model_dump()
+        return InternalSessionResponse(user_id=str(actor.identity), csrf_token=_csrf(authentication, actor),
+                                       role=actor.role, model_enabled=model_enabled()).model_dump()
     if kind != "turn":
         raise InternalHTTPError(422, "invalid_assistant_request")
     _require_csrf(csrf_values, authentication, actor)
