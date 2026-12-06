@@ -1,14 +1,22 @@
 {
-  "status": "SOURCE_ONLY_OWNED_NATIVE_ARCHIVE_PENDING_REVIEW_UNRUN",
+  "status": "SOURCE_ONLY_NARROW_PUBLIC_SCHEMA_DIAGNOSTIC_CORRECTION_UNRUN",
   "schema": 1,
   "operations": {
-    "parent": "7ee1525193890f1e22e82c4d91cfea9296154b34",
-    "parent_tree": "23f87e2abbc9adc5ca2d0e920b342f1f11aed9d8",
-    "ref": "codex-ci-native-custom-archive-20261206",
+    "parent": "4000105b92af77c7a3d44b52e019d7802c2c0328",
+    "parent_tree": "f9fd2ea5b3da92ea5debd7dd1da99dec15b4c089",
+    "ref": "codex-ci-native-custom-archive-public-schema-20261206",
     "old_paths": 229,
     "new_paths": 6,
     "total_paths": 235,
-    "all229_inherited_immutable": true
+    "all229_inherited_immutable": true,
+    "inherited_base_commit": "7ee1525193890f1e22e82c4d91cfea9296154b34",
+    "inherited_base_tree": "23f87e2abbc9adc5ca2d0e920b342f1f11aed9d8",
+    "immediate_parent_paths": 235,
+    "correction_paths": [
+      ".github/workflows/backup-native-custom-archive.yml",
+      "ci/backup-native-custom-archive/PLAN.json",
+      "ci/backup-native-custom-archive/check-result.py"
+    ]
   },
   "new_paths": [
     ".github/workflows/backup-native-custom-archive.yml",
@@ -443,5 +451,23 @@
     "Python3.11 AST ABI pins replace incompatible type_params draft hashes; original module bytes exact.",
     "Atomic no-replace metadata publication closes original partial-read race.",
     "Ownership addendum retained: native restore omits both --no-owner and --no-acl."
-  ]
+  ],
+  "public_schema_correction": {
+    "defect": "Original source unconditionally dropped fresh target public schema, while PG17.6 default-public archive does not create it. Actual failed run crypto_restore causality remains unproven because native stderr was suppressed.",
+    "correction": "Retain fresh empty template0 public schema; verify initial source and target owner/ACL projections equal with owner pg_database_owner before fixture/native restore. No post-restore repair. Full final schema/owner/ACL/catalog equality remains mandatory.",
+    "official_source": "https://raw.githubusercontent.com/postgres/postgres/REL_17_6/src/bin/pg_dump/pg_dump.c",
+    "locations": [
+      "selectDumpableNamespace1714-1727",
+      "dumpNamespace10058-10070"
+    ],
+    "failure_run": 47695410738,
+    "failure_job": 146227131208,
+    "failure_attempt": 1,
+    "prior_source_immutable": "4000105b92af77c7a3d44b52e019d7802c2c0328"
+  },
+  "failure_diagnostics": {
+    "scope": "Only after a failed phase and before deletion: bounded12s read-only control observations, exact substage and native exit categories; typed owned process exit/running/OOM/start facts, actual before/after kernel values where available and strict safe worker failure category. No native stderr, SQL, archive, customer values, arbitrary exception strings or keys. Unknown/unavailable facts remain explicit.",
+    "deadline": "Functional480s/SQL60s/resource caps unchanged. If functional deadline expired or native command timed out, owned processes are killed before further diagnostics; no command retry/restart or new native workload. Control reads and cleanup cannot produce recovery acceptance.",
+    "cleanup": "Emit one positive owned-cleanup receipt only after verified container/volume/image/private-state absence. Failure cleanup cannot turn the failed proof into PASS."
+  }
 }

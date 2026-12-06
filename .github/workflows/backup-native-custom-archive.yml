@@ -1,7 +1,7 @@
 name: Owned native archive recovery proof at one GiB
 on:
   push:
-    branches: [codex-ci-native-custom-archive-20261206]
+    branches: [codex-ci-native-custom-archive-public-schema-20261206]
 permissions:
   contents: read
 concurrency:
@@ -24,7 +24,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: backup-ops
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Read unchanged accepted dependency recipe
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

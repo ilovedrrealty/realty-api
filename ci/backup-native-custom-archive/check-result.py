@@ -351,7 +351,12 @@ def source_guard(root, recipe):
             and git(root, "show", "-s", "--format=%P", "HEAD").decode().strip() == PLAN["operations"]["parent"]
             and git(root, "rev-parse", "HEAD^^{tree}").decode().strip() == PLAN["operations"]["parent_tree"],
             "exact_operations_commit_parent_tree_required")
-    old, new = tree("HEAD^"), tree("HEAD")
+    require(git(root, "rev-parse", PLAN["operations"]["inherited_base_commit"] + "^{tree}").decode().strip()
+            == PLAN["operations"]["inherited_base_tree"], "exact_immutable_base_tree_required")
+    changed = git(root, "diff-tree", "--no-commit-id", "--name-status", "-r", "HEAD^", "HEAD").decode().splitlines()
+    require(set(changed) == {"M\t" + p for p in PLAN["operations"]["correction_paths"]}
+            and len(changed) == 3, "exact_three_path_correction_required")
+    old, new = tree(PLAN["operations"]["inherited_base_commit"]), tree("HEAD")
     require(len(old) == 229 and len(new) == 235 and set(new) - set(old) == {p.encode() for p in PLAN["new_paths"]}
             and all(new[p] == value for p, value in old.items())
             and all(new[p].startswith(b"100644 blob ") for p in set(new) - set(old)),
@@ -374,6 +379,44 @@ def source_guard(root, recipe):
             and sha256(dockerfile.read_bytes()).hexdigest() == PLAN["runtime"]["dockerfile_sha256"],
             "unchanged_accepted_dockerfile_required")
     return {p: sha256((root / p).read_bytes()).hexdigest() for p in PLAN["new_paths"]}
+
+
+def process_projection(value):
+    """Allowlisted facts only; never expose a Docker Config or environment."""
+    state = value["State"]
+    require(type(state["ExitCode"]) is int and 0 <= state["ExitCode"] <= 255
+            and type(state["Running"]) is bool and type(state["OOMKilled"]) is bool
+            and type(value["RestartCount"]) is int and 0 <= value["RestartCount"] <= 1000000
+            and state["Status"] in {"created", "running", "paused", "restarting", "removing", "exited", "dead"}
+            and type(state["StartedAt"]) is str and len(state["StartedAt"]) <= 64
+            and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z", state["StartedAt"]),
+            "strict_safe_process_projection_required")
+    return {"state": "observed", "exit_code": state["ExitCode"], "running": state["Running"],
+            "OOM_killed": state["OOMKilled"], "restart_count": value["RestartCount"],
+            "status": state["Status"], "started_at": state["StartedAt"]}
+
+
+def worker_failure_projection(raw):
+    require(type(raw) is bytes and len(raw) <= 131072, "bounded_safe_worker_diagnostic_required")
+    failures, unknown = [], 0
+    for line in raw.splitlines():
+        match = re.fullmatch(rb"OWNED_NATIVE_ARCHIVE_FAILURE (.+)", line)
+        if match:
+            value = decoded(match[1], 1024)
+            require(set(value) == {"stage", "error_type", "reason", "sqlstate"}
+                    and value["stage"] in {"source", "profile", "snapshot", "cipher", "restore", "equality", "files", "release"}
+                    and value["error_type"] in {"ArchiveRefused", "Refused", "OperationalError", "ProgrammingError",
+                        "IntegrityError", "ValueError", "OSError", "TimeoutError", "MemoryError", "OtherError"}
+                    and type(value["reason"]) is str and re.fullmatch(r"[A-Za-z0-9_]{1,96}", value["reason"])
+                    and type(value["sqlstate"]) is str and (value["sqlstate"] == "unavailable"
+                        or re.fullmatch(r"[0-9A-Z]{5}", value["sqlstate"])),
+                    "strict_safe_worker_failure_category_required")
+            failures.append(value)
+        elif not re.fullmatch(rb"OWNED_NATIVE_ARCHIVE_(PROFILE|PROOF|FILES|CLIENT_KERNEL) .+", line):
+            unknown += 1
+    require(len(failures) <= 1, "no_duplicate_worker_failure_categories_required")
+    return {"state": "observed" if failures else "no_failure_record", "failure": failures[0] if failures else None,
+            "unknown_line_count": unknown}
 
 
 class Host:
@@ -406,16 +449,29 @@ class Host:
         self.deadline = None
         self.stage = "preparation"
         self.time = time
+        self.command_error = None
+        self.native_exits = {"pg_dump": None, "pg_restore": None}
+        self.kernel_before = {}
+        self.pg_start_time = None
 
     def command(self, args, *, seconds=15, data=None, allowed=(0,)):
         import subprocess
         if self.deadline is not None:
             seconds = min(seconds, self.deadline - self.time.monotonic())
             require(seconds > 0, "whole_phase480s_deadline_required")
-        result = subprocess.run(args, input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                timeout=seconds, check=False)
-        require(result.returncode in allowed and len(result.stdout) <= 1048576,
-                "fixed_native_command_success_required")
+        try:
+            result = subprocess.run(args, input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    timeout=seconds, check=False)
+        except subprocess.TimeoutExpired:
+            self.command_error = {"category": "command_timeout", "exit_code": None}
+            raise Refused("fixed_native_command_timeout") from None
+        except OSError:
+            self.command_error = {"category": "command_OS_error", "exit_code": None}
+            raise Refused("fixed_native_command_OS_error") from None
+        if result.returncode not in allowed or len(result.stdout) > 1048576:
+            self.command_error = {"category": "nonzero_exit" if result.returncode not in allowed else "output_bound",
+                                  "exit_code": result.returncode if -255 <= result.returncode <= 255 else None}
+            raise Refused("fixed_native_command_success_required")
         return result.returncode, result.stdout
 
     def docker(self, *args, **kwargs):
@@ -523,9 +579,27 @@ class Host:
         for database, marker in self.markers.items():
             self.pg_sql("postgres", 'CREATE DATABASE "' + database + '" TEMPLATE template0')
             self.pg_sql("postgres", 'COMMENT ON DATABASE "' + database + '" IS ' + "'" + marker + "'")
-        self.pg_sql(self.target, "DROP SCHEMA public")
+        # pg_dump17 intentionally does not create initdb's default public
+        # schema. Retain the fresh empty template0 schema, including its ACL.
+        self.stage = "target_public_preflight"
+        statement = """SELECT jsonb_build_object('owner',pg_get_userbyid(n.nspowner),
+            'acl_null',n.nspacl IS NULL,'grants',(SELECT coalesce(jsonb_agg(jsonb_build_array(
+                pg_get_userbyid(a.grantor),CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+                a.privilege_type,a.is_grantable) ORDER BY a.grantor,a.grantee,a.privilege_type),'[]'::jsonb)
+                FROM aclexplode(n.nspacl) a)) FROM pg_namespace n WHERE n.nspname='public'"""
+        initial_source = decoded(self.pg_sql(self.source, statement), 2048)
+        initial_target = decoded(self.pg_sql(self.target, statement), 2048)
+        require(canonical(initial_source) == canonical(initial_target)
+                and set(initial_target) == {"owner", "acl_null", "grants"}
+                and initial_target["owner"] == "pg_database_owner"
+                and type(initial_target["acl_null"]) is bool and type(initial_target["grants"]) is list
+                and all(type(row) is list and len(row) == 4 and all(type(x) is str for x in row[:3])
+                        and type(row[3]) is bool for row in initial_target["grants"]),
+                "fresh_template0_public_owner_ACL_equal_required")
+        self.initial_public_schema_verified = True
         self.dump_slot = self.bridge.claim_dump()
-        return self.pg_sql("postgres", "SELECT pg_postmaster_start_time()::text")
+        self.pg_start_time = self.pg_sql("postgres", "SELECT pg_postmaster_start_time()::text")
+        return self.pg_start_time
 
     def phase(self):
         start_time = self.setup_pg()
@@ -547,6 +621,7 @@ class Host:
         value = self.wait_file("client-ready.json", "client_ready")
         require(set(value) == {"nonce", "phase"}, "fixed_client_readiness_required")
         pg_before, client_before = self.kernel(self.pg), self.kernel(self.client)
+        self.kernel_before = {"PG": pg_before, "client": client_before}
         kernel_accept(pg_before, pg_before); kernel_accept(client_before, client_before)
         self.bridge.write("start.json", "start")
         self.stage = "snapshot_dump"
@@ -558,18 +633,29 @@ class Host:
         native = ["pg_dump", "-h", "127.0.0.1", "-p", "55449", "-U", "postgres", "--no-password",
                   "--format=custom", "--no-owner", "--snapshot=" + ready["snapshot"],
                   "--dbname=" + self.source, "--file=/handoff/dump.pgcustom"]
-        self.docker("exec", "--user", str(os.getuid()) + ":" + str(os.getgid()), self.pg,
-            "/bin/sh", "-ec", 'umask 077; ulimit -f 65536; exec "$@"', "owned-native-dump", *native,
-            seconds=480)
+        try:
+            self.docker("exec", "--user", str(os.getuid()) + ":" + str(os.getgid()), self.pg,
+                "/bin/sh", "-ec", 'umask 077; ulimit -f 65536; exec "$@"', "owned-native-dump", *native,
+                seconds=480)
+        except Refused:
+            self.native_exits["pg_dump"] = self.command_error["exit_code"] if self.command_error else None
+            raise
+        self.native_exits["pg_dump"] = 0
         dumped = self.bridge.describe("dump.pgcustom", slot=self.dump_slot)
         self.bridge.write("dump-done.json", "dump_done", archive=dumped)
-        self.stage = "crypto_restore"
+        self.stage = "crypto_wait"
         self.wait_file("restore-ready.json", "restore_ready")
         bridge_restorable(self.bridge)
-        self.docker("exec", "--user", str(os.getuid()) + ":" + str(os.getgid()), self.pg,
-            "pg_restore", "-h", "127.0.0.1", "-p", "55449", "-U", "postgres", "--no-password",
-            "--exit-on-error", "--single-transaction", "--dbname=" + self.target, "/handoff/recovered.pgcustom",
-            seconds=480)
+        self.stage = "native_restore"
+        try:
+            self.docker("exec", "--user", str(os.getuid()) + ":" + str(os.getgid()), self.pg,
+                "pg_restore", "-h", "127.0.0.1", "-p", "55449", "-U", "postgres", "--no-password",
+                "--exit-on-error", "--single-transaction", "--dbname=" + self.target, "/handoff/recovered.pgcustom",
+                seconds=480)
+        except Refused:
+            self.native_exits["pg_restore"] = self.command_error["exit_code"] if self.command_error else None
+            raise
+        self.native_exits["pg_restore"] = 0
         self.bridge.write("restore-done.json", "restore_done")
         self.stage = "equality"
         proof = self.wait_file("proof-ready.json", "proof_ready")
@@ -608,7 +694,60 @@ class Host:
                 "pg_same_start_nonOOM": True, "client_stopped_nonOOM": True,
                 "marked_databases_absent": 2, "private_handoff_files_absent": True,
                 "tables": 102, "calibrated_tables": 101, "snapshot_canary": True,
+                "fresh_public_schema_owner_ACL_verified": self.initial_public_schema_verified,
                 "full_crypto_and_state_equality": True, "production_capture_authority": False}
+
+    def failure_diagnostics(self):
+        """Bounded safe observations before deletion; never a success path."""
+        failed_command = dict(self.command_error) if self.command_error else None
+        expired = self.deadline is not None and self.time.monotonic() >= self.deadline
+        force_stop = expired or (failed_command is not None and failed_command["category"] == "command_timeout")
+        self.deadline = self.time.monotonic() + 12
+        result = {"status": "FAIL", "stage": self.stage, "command_error": failed_command,
+                  "native_exit_codes": dict(self.native_exits), "processes": {}, "kernel": {},
+                  "postmaster_start": "unavailable", "worker": {"state": "unavailable"},
+                  "timeout_stop_requested": force_stop, "production_capture_authority": False}
+        try:
+            # On a timeout do not allow native work to continue during control
+            # reads. Kill only freshly labeled owned processes; retain objects
+            # and logs for safe observations before cleanup removes them.
+            if force_stop:
+                for container in (self.client, self.pg):
+                    if container:
+                        try:
+                            self.inspect(container)
+                            self.command(["docker", "kill", "--signal=KILL", container], seconds=1, allowed=(0, 1))
+                        except BaseException:
+                            pass
+            for name, container in (("PG", self.pg), ("client", self.client)):
+                result["processes"][name] = {"state": "unavailable"}
+                result["kernel"][name] = {"before": self.kernel_before.get(name), "after": {"state": "unavailable"}}
+                if not container:
+                    continue
+                try:
+                    projection = process_projection(self.inspect(container))
+                    result["processes"][name] = projection
+                    if projection["running"]:
+                        result["kernel"][name]["after"] = {"state": "observed", "value": self.kernel(container)}
+                except BaseException:
+                    pass
+            if self.pg_start_time is not None and result["processes"].get("PG", {}).get("running") is True:
+                try:
+                    current = self.pg_sql("postgres", "SELECT pg_postmaster_start_time()::text", seconds=2)
+                    result["postmaster_start"] = "unchanged" if current == self.pg_start_time else "changed"
+                except BaseException:
+                    pass
+            if self.client:
+                try:
+                    result["worker"] = worker_failure_projection(self.docker("logs", self.client, seconds=2))
+                except BaseException:
+                    pass
+        finally:
+            self.deadline = None
+        if len(canonical(result)) > 16384:
+            result = {"status": "FAIL", "stage": self.stage, "state": "diagnostic_bound_exceeded",
+                      "production_capture_authority": False}
+        print("OWNED_NATIVE_ARCHIVE_FAILURE_DIAGNOSTIC " + canonical(result).decode(), flush=True)
 
     def cleanup(self):
         import shutil
@@ -668,6 +807,9 @@ class Host:
         except BaseException:
             clean = False
         require(clean, "complete_owned_cleanup_required")
+        print("OWNED_NATIVE_ARCHIVE_OWNED_CLEANUP " + canonical({"status": "PASS", "containers_remaining": 0,
+              "anonymous_volumes_remaining": 0, "owned_images_remaining": 0, "private_state_absent": True,
+              "run": os.environ["GITHUB_RUN_ID"], "attempt": 1, "commit": os.environ["GITHUB_SHA"]}).decode(), flush=True)
 
 
 def hosted(root, recipe):
@@ -693,6 +835,7 @@ def hosted(root, recipe):
         # Never print native stderr, SQL, row contents, archive or keys.
         print("OWNED_NATIVE_ARCHIVE_HOST_FAILURE " + canonical({"status": "FAIL", "stage": host.stage,
               "production_capture_authority": False}).decode(), flush=True)
+        host.failure_diagnostics()
         raise
     finally:
         host.cleanup()
