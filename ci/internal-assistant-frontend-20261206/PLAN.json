@@ -1,0 +1,104 @@
+{
+  "status": "SOURCE_ONLY_ALL_APPLICATION_AND_HOSTED_RUNTIME_UNRUN",
+  "parent": "8d2f9045674dcd0014fb5cfc36e2557eeae8a950",
+  "parent_tree": "b8b5ea7b21cb801357897a45be6d386ce323e762",
+  "ref": "codex-ci-internal-assistant-frontend-20261206",
+  "namespace": "ci/internal-assistant-frontend-20261206",
+  "new_paths": [
+    ".github/workflows/internal-assistant-frontend-20261206.yml",
+    "ci/internal-assistant-frontend-20261206/PLAN.json",
+    "ci/internal-assistant-frontend-20261206/verify-source.py",
+    "ci/internal-assistant-frontend-20261206/source-manifest.json",
+    "ci/internal-assistant-frontend-20261206/run-hosted.sh",
+    "ci/internal-assistant-frontend-20261206/result.py",
+    "ci/internal-assistant-frontend-20261206/serve-fixture.mjs",
+    "ci/internal-assistant-frontend-20261206/run-browser.mjs",
+    "ci/internal-assistant-frontend-20261206/prepare-browser.py"
+  ],
+  "old_paths": 487,
+  "final_paths": 496,
+  "frontend": {
+    "commit": "6a89815bdb514ebbc47e718b12369aed8d83abd3",
+    "tree": "2d19b6be792723f910b56eb2bec8026dfbf7d2eb",
+    "paths": 655,
+    "parent": "649124c1d45ca28e1decfe1605d55bbea84dc1ad"
+  },
+  "source_manifest_sha256": "60919992532fe33bbed464605ecb2e92d7284cc99e59c10e23c766a619d440c6",
+  "test_leaf": "tests/internal-assistant.test.cjs",
+  "test_cases": 16,
+  "test_full633_replay": false,
+  "typecheck": "standalone Dashboard npm run typecheck",
+  "builds": [
+    "fresh Vite with internal flag omitted",
+    "fresh Vite with VITE_INTERNAL_ASSISTANT_ENABLED=true only in owned build container"
+  ],
+  "browser": {
+    "locales": [
+      "en",
+      "es"
+    ],
+    "journeys_each": [
+      "disabled",
+      "answer",
+      "identity_swap",
+      "late_close",
+      "late_logout",
+      "late_workspace",
+      "late_visibility",
+      "post_identity_swap"
+    ],
+    "total_journeys": 16,
+    "geometry_labels": [
+      "answer",
+      "access"
+    ],
+    "widths": [
+      320,
+      390
+    ],
+    "total_geometry": 8,
+    "contexts": 16,
+    "transport_modeling": "Owned browser fetch shim deliberately ignores cancellation only for held synthetic turn endpoints, observing actual late resolve after source controller retirement. Visibility uses explicitly modeled document.hidden event, not OS visibility proof. Workspace uses supported actual Router query/real App props on calculator to avoid unrelated page APIs.",
+    "HTTP": "Fixed synthetic Node fixture; actual production UI source, no backend/JWT/model/database proof. No actual auth cookies/accounts created.",
+    "landing_links": "fixed server citation path only; model URL remains plain text, never activated",
+    "known_external": "Google bootstrap GET attempts are blocked before network dispatch (max64). All other external attempts fail proof. Runtime network namespace has no external network.",
+    "user_data": "synthetic fixed UUIDs/names only; bounded nonce fixture files owner0600/read-only mounts; no real users or secrets"
+  },
+  "runtime": {
+    "node_image": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "browser_image": "mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0",
+    "playwright_core": "1.64.1 exact accepted SHA512 npm tarball",
+    "node_memory_swap_bytes": 8589934592,
+    "browser_memory_swap_bytes": 2147483648,
+    "fixture_memory_swap_bytes": 201326592,
+    "pids": 256,
+    "nano_cpus": 2000000000,
+    "read_only_roots": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges:true"
+    ],
+    "install_network": "bridge only for existing npmci ignore-scripts lock",
+    "runtime_network": "none; browser shares fixture loopback namespace",
+    "Node_heap_MiB": 1536,
+    "workflow_minutes": 40,
+    "provider_calls": 0
+  },
+  "protocol_reference": {
+    "backend": "1f839fffac302672669d6ea5d9c53b34d61797a1",
+    "bytes": 2937,
+    "sha256": "9bfac09297828d87a01bde451459872b1b36e3ccb5252d5a9beda2d40daacfe2",
+    "session_user_id": true,
+    "CORS_CSRF_header_expected": true,
+    "no_backend_checkout_or_activation": true
+  },
+  "source_preservation": "All487 parent paths unchanged; archived frontend source files rehashed before/after install,16leaf,TSC,both builds/browser. Source checkout remains clean. Only new files under new workflow/namespace.",
+  "cleanup": "Same accepted fixed-run labels and owned nonce marker; stop/process/OOM/cap checks, all labeled containers removed and absent, exact owned scratch removed. No image built; shared pinned pulled images are not deleted. No artifacts containing fixture data uploaded.",
+  "no_actions": [
+    "No local npm install, typecheck, build, browser, Docker or application/test execution",
+    "No push, dispatch, rerun or real HTTP/provider/DB call",
+    "No actual feature flag/provider/billing/settings/security changes"
+  ]
+}
