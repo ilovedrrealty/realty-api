@@ -30,6 +30,13 @@ class InternalAssistantRoute(APIRoute):
                 headers["Pragma"] = "no-cache"
                 headers["Vary"] = "Cookie, Authorization"
             await send(message)
+        # Starlette raises 405 into the outer exception middleware when the
+        # app scope is present. Emit it here so private headers cover it too.
+        if scope["type"] == "http" and self.methods and scope["method"] not in self.methods:
+            denied = response({"error": "invalid_assistant_request"}, 405)
+            denied.headers["Allow"] = ", ".join(sorted(self.methods))
+            await denied(scope, receive, private_send)
+            return
         await super().handle(scope, receive, private_send)
 
     def get_route_handler(self):
