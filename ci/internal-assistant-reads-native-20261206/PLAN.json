@@ -1,0 +1,183 @@
+{
+  "status": "SOURCE_ONLY_UNRUN_NATIVE20_NO_ACTIVATION",
+  "client_date": "2026-12-06",
+  "operations_parent": "1a7554be9df975e051343f42150d01488b103d6d",
+  "operations_parent_tree": "f4e72517a694ce92730d32739f306647d2f4d353",
+  "ref": "codex-ci-internal-assistant-reads-native-20261206",
+  "inherited_paths": 466,
+  "total_paths": 471,
+  "new_paths": 5,
+  "application": {
+    "commit": "c60f2f824f0d9ad8bc5030834f9e1a6c6b4d22cb",
+    "tree": "28b41a67d54298b8a6fa1f2ab795181c42f6fdda",
+    "parent": "2cb9baf8a883dcdb4085406cba51ac210734477f",
+    "parent_tree": "13fd16765050bc213a82b66c21b02cb3cccb19b8",
+    "old_paths": 398,
+    "paths": 402,
+    "files": {
+      "schemas/internal_assistant.py": {
+        "tuple": "100644 blob e4aceb6de257569eeaf36470d6c19051c727c783",
+        "bytes": 5984,
+        "sha256": "36ed97cba2cd2bc28b39e1c17732e8a57888ee787433d5d1016ad0105bb68f8d",
+        "canonical_LF": true
+      },
+      "services/internal_assistant_reads.py": {
+        "tuple": "100644 blob db06d5f050ff884f1fad0ab739bdb40d9e47cc2a",
+        "bytes": 16400,
+        "sha256": "7bcf500c44c2f0a571184271b53ed9fb021a12dd8c28e6e37854e98d2df49c6d",
+        "canonical_LF": true
+      },
+      "services/listing_scope.py": {
+        "tuple": "100644 blob b03940f212d6f9bdfc8f99a975f453ce933460f9",
+        "bytes": 685,
+        "sha256": "103cf2ed8777870ee9f1ac94514ff9033eab3acf8d173371be16d175bd2132e5",
+        "canonical_LF": true
+      },
+      "tests/test_internal_assistant_reads.py": {
+        "tuple": "100644 blob 8726e2f286ce52be9e010edb904f5e0ddb7d0136",
+        "bytes": 22721,
+        "sha256": "01172a68fc6f0dd319e9b0da54f462a23dbcd3988e035c92f3dac6ca04e6fcc5",
+        "canonical_LF": true
+      },
+      "routes/listings.py": {
+        "tuple": "100644 blob 64923d9f145a9eed37da6b78abdcd1c43cc11df3",
+        "bytes": 31688,
+        "sha256": "775e38ba07c8d34159a6cd5adeeffd046d7efb991f7ed1d2806b80bc6a4270d4",
+        "canonical_LF": true
+      },
+      "services/owner_leads.py": {
+        "tuple": "100644 blob a58ad4ea8320cb161e1aa7af85ff22b0d1d14a55",
+        "bytes": 3416,
+        "sha256": "d59b77b04e2a93e6b312efcee45e2b7bc72a159cea7876da155d4f3a3ed1aa60",
+        "canonical_LF": true
+      }
+    },
+    "expected_models": 107
+  },
+  "suites": {
+    "reads": {
+      "file": "tests/test_internal_assistant_reads.py",
+      "class": "InternalAssistantReadTests",
+      "count": 20,
+      "sha256": "01172a68fc6f0dd319e9b0da54f462a23dbcd3988e035c92f3dac6ca04e6fcc5",
+      "methods": [
+        "test_actual_bearer_and_cookie_actor_facts_exclude_private_identity",
+        "test_actual_expired_invalid_unverified_suspended_auth_never_falls_back",
+        "test_strict_seven_tools_refuse_role_actor_sql_url_write_and_duplicate_arguments",
+        "test_current_my_listing_scopes_match_existing_owner_realtor_admin_mine",
+        "test_listing_literal_filter_bounded_page_and_private_price_review_projection",
+        "test_lead_role_matrix_buyer_owner_realtor_admin_minimal_facts",
+        "test_owner_legacy_and_current_owner_transfer_use_same_existing_feed_rule",
+        "test_reassignment_refuses_previously_read_lead_at_final_delivery",
+        "test_property_transfer_revokes_owner_lead_read_despite_old_submitter",
+        "test_projects_require_owner_or_active_member_but_allow_assigned_buyer",
+        "test_project_progress_and_paging_are_bounded_and_minimized",
+        "test_membership_removal_refuses_old_project_receipt",
+        "test_suspension_role_change_and_other_identity_refuse_prior_receipts",
+        "test_same_tool_rechecks_role_after_read_without_orm_cache_authority",
+        "test_help_is_fresh_role_filtered_and_not_a_mutation_executor",
+        "test_actual_public_reader_remains_public_and_withdrawal_refuses_final_answer",
+        "test_actual_public_search_is_available_across_roles_without_private_scope_grants",
+        "test_current_listing_reassignment_refuses_previous_private_list_receipt",
+        "test_receipts_are_server_held_and_returned_facts_cannot_modify_freshness_proof",
+        "test_sync_db_tools_refuse_event_loop_execution"
+      ],
+      "all_source_methods": [
+        "test_actual_bearer_and_cookie_actor_facts_exclude_private_identity",
+        "test_actual_expired_invalid_unverified_suspended_auth_never_falls_back",
+        "test_strict_seven_tools_refuse_role_actor_sql_url_write_and_duplicate_arguments",
+        "test_current_my_listing_scopes_match_existing_owner_realtor_admin_mine",
+        "test_listing_literal_filter_bounded_page_and_private_price_review_projection",
+        "test_lead_role_matrix_buyer_owner_realtor_admin_minimal_facts",
+        "test_owner_legacy_and_current_owner_transfer_use_same_existing_feed_rule",
+        "test_reassignment_refuses_previously_read_lead_at_final_delivery",
+        "test_property_transfer_revokes_owner_lead_read_despite_old_submitter",
+        "test_projects_require_owner_or_active_member_but_allow_assigned_buyer",
+        "test_project_progress_and_paging_are_bounded_and_minimized",
+        "test_membership_removal_refuses_old_project_receipt",
+        "test_suspension_role_change_and_other_identity_refuse_prior_receipts",
+        "test_same_tool_rechecks_role_after_read_without_orm_cache_authority",
+        "test_help_is_fresh_role_filtered_and_not_a_mutation_executor",
+        "test_actual_public_reader_remains_public_and_withdrawal_refuses_final_answer",
+        "test_actual_public_search_is_available_across_roles_without_private_scope_grants",
+        "test_current_listing_reassignment_refuses_previous_private_list_receipt",
+        "test_receipts_are_server_held_and_returned_facts_cannot_modify_freshness_proof",
+        "test_sync_db_tools_refuse_event_loop_execution"
+      ]
+    }
+  },
+  "helper_pins": {
+    "ci/native-inbox/verify.py": "388fcae33bf63234df9739ac7405c1a2d49b4914af2a32d56e9023fdb7ed144e",
+    "ci/social-groups-browser/serve_social_groups_fixture.py": "e0c5f0971c7c13ed47063907f01fa6ef01590b00fa2855eb1ecb16a38b99463e",
+    "ci/social-groups-native/catalog.py": "5869dcbd30dc659a649fc6c2bbbe2de1337904ef11e4b91d6ad1992ef7ea9c2f",
+    "ci/social-groups-native/records.py": "bffdf8900f286079807ba43e8db5c09160caaf139b1e934449b90e577c1cb5cf",
+    "ci/assignment-notifications-native/verify.py": "3241db2946da0f331fe1b8beb3f256ba8e1911a50384166a7a9f59ee00c1519e",
+    "ci/assignment-notifications-native/PLAN.json": "4a5bc624072da4c10661a48c420a2696f25cf24f877aa67ca3f84822b1117a6e",
+    "ci/public-assistant-http-native/verify.py": "0ae8aaffda6da60e24fba609ffdf595cce9658905fb646d3728ffc864eecb6d0"
+  },
+  "runtime": {
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+    "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "pydantic": "2.8.0",
+    "client_memory_MiB": 1536,
+    "client_pids": 192,
+    "client_tmpfs_MiB": 128,
+    "postgres_memory_MiB": 768,
+    "postgres_pids": 96,
+    "postgres_tmpfs_MiB": 384,
+    "phase_seconds": 180,
+    "workflow_minutes": 40,
+    "all_clients_readonly_capdrop_all": true,
+    "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+    "httpx": "0.27.0"
+  },
+  "database": {
+    "name": "ildr_platform_test_20261025",
+    "host": "127.0.0.1",
+    "port": 55449,
+    "marker": "ildr-internal-assistant-reads-ci:<nonce>",
+    "class_schema": "internal_assistant_test_<uuidhex>",
+    "model_created_only": true,
+    "genuine99_or108_migration_claim": false
+  },
+  "execution": "Only20 actual JWT/cookie/scoped-read/final-freshness definitions on one107-model random schema in one fresh nonce-marked loopback database. Actual auth is transparently counted and delegated, never replaced. No main, app startup, HTTP/ASGI server, model/provider, migration/seed, frontend or old native rerun.",
+  "preservation": "Original empty public relations/catalog/sequences/security/roles/namespaces/postmaster must be exact after whole class teardown; host separately checks stopped nonOOM client, nonce-marked DBdrop/absence, unchanged nonOOMPG and owned container/image/scratch cleanup.",
+  "guards": "Provider patches and strict fixed-loopback PG/socket guards unchanged; zero MockTransport/liveprovider/external sockets; no provider credentials or runtime secrets. Exact runtime/dependency inventory reused.",
+  "limits": [
+    "Source only; all20 product definitions unrun. No HTTP/ASGI/browser/lifespan/provider/model/production acceptance claim.",
+    "Model-created107 names independently source-derived and checked at import; true108 migration proof remains separate.",
+    "All466 parent files and all existing receipts remain immutable; Root owns firstpush and actual one-shot execution."
+  ],
+  "scope": {
+    "actual_suite": "20 real JWT/cookie and actual scopedPG read/final-freshness contracts",
+    "models": "model-created107 only; not a genuine108 migration rehearsal",
+    "no_claims": [
+      "HTTP server",
+      "ASGI route",
+      "main/lifespan",
+      "model invocation",
+      "provider delivery",
+      "browser/frontend builds",
+      "production activation"
+    ]
+  },
+  "local_checks": {
+    "status": "PASS_STDLIB_SOURCE_AND_SYNTHETIC_PARSER_ONLY",
+    "Python_AST_files": 2,
+    "embedded_Python_AST_blocks": 1,
+    "source_syntax_diagnostics": 0,
+    "connection_guard_and_public_objects_AST_exact_1a": true,
+    "all7_helper_pins_canonical": true,
+    "runtime_caps_dependencies_exact_1a": true,
+    "positive_parser_control": 1,
+    "negative_parser_controls": 41,
+    "product_tests_executed": 0,
+    "app_import_HTTP_PG_provider_model_runtime": false,
+    "Bash_syntax": "UNRUN_NO_LOCAL_BASH; workflow requires bash-n before app execution"
+  }
+}
