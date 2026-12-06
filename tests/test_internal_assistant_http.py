@@ -4,8 +4,10 @@ All definitions remain unrun until a separately reviewed hosted lane. Gateway
 requests below use only MockTransport; no provider credential or real send.
 """
 import asyncio
+import ast
 import json
 import os
+from pathlib import Path
 from threading import Event
 import time
 import unittest
@@ -22,6 +24,7 @@ os.environ.update(DATABASE_URL="sqlite+pysqlite:///:memory:", JWT_SECRET="synthe
 import httpx
 import jwt
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
@@ -123,6 +126,16 @@ class OwnedInternalFixture(unittest.TestCase):
 
     def client(self):
         app = FastAPI(); app.include_router(routes.router); app.state.limiter = limiter
+        # Read the actual application middleware's fixed fields without ever
+        # importing main, its lifespan or any production app startup path.
+        source = ast.parse((Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8"))
+        matches = [value for value in ast.walk(source) if isinstance(value, ast.Call)
+                   and isinstance(value.func, ast.Attribute) and value.func.attr == "add_middleware"
+                   and value.args and isinstance(value.args[0], ast.Name) and value.args[0].id == "CORSMiddleware"]
+        self.assertEqual(len(matches), 1)
+        config = {key.arg: ast.literal_eval(key.value) for key in matches[0].keywords if key.arg != "allow_origins"}
+        self.assertEqual(set(config), {"allow_credentials", "allow_methods", "allow_headers"})
+        app.add_middleware(CORSMiddleware, allow_origins=settings.origins_list, **config)
         peer = "owned_internal_" + uuid4().hex
         async def isolated_peer(scope, receive, send):
             if scope["type"] == "http": scope = {**scope, "client": (peer, 50000)}
@@ -143,7 +156,11 @@ class OwnedInternalFixture(unittest.TestCase):
     def private_response(self, response):
         self.assertEqual(response.headers.get("cache-control"), "no-store")
         self.assertEqual(response.headers.get("pragma"), "no-cache")
-        self.assertEqual(response.headers.get("vary"), "Cookie, Authorization")
+        # Actual credentialed CORS also appends Origin on approved Origins.
+        expected = {"cookie", "authorization"}
+        origin = next((value.decode("latin-1") for name, value in response.request.headers.raw if name.lower() == b"origin"), None)
+        if origin in settings.origins_list: expected.add("origin")
+        self.assertEqual({part.strip().lower() for part in response.headers.get("vary", "").split(",")}, expected)
         self.assertNotIn("CANARY", response.text)
 
     def enable_mock_binding(self):
@@ -152,6 +169,23 @@ class OwnedInternalFixture(unittest.TestCase):
 
 
 class InternalAssistantHTTPTests(OwnedInternalFixture):
+    def test_actual_main_cors_preflight_allows_only_current_origin_and_declared_csrf_header(self):
+        client = self.client()
+        base = {"Origin": "http://testserver", "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-internal-assistant-csrf"}
+        with patch.object(boundary, "submit") as submit:
+            allowed = client.options("/internal/assistant/turn", headers=base)
+            self.assertEqual(allowed.status_code, 200)
+            self.assertEqual(allowed.headers.get("access-control-allow-origin"), "http://testserver")
+            self.assertEqual(allowed.headers.get("access-control-allow-credentials"), "true")
+            headers = {part.strip().lower() for part in allowed.headers.get("access-control-allow-headers", "").split(",")}
+            self.assertIn("x-internal-assistant-csrf", headers); self.assertIn("x-assistant-csrf", headers)
+            foreign = client.options("/internal/assistant/turn", headers={**base, "Origin": "https://foreign.invalid"})
+            self.assertEqual(foreign.status_code, 400); self.assertIsNone(foreign.headers.get("access-control-allow-origin"))
+            extra = client.options("/internal/assistant/turn", headers={**base, "Access-Control-Request-Headers": "x-arbitrary-authority"})
+            self.assertEqual(extra.status_code, 400)
+            submit.assert_not_called()
+
     def test_same_role_cookie_swap_reports_current_identity_and_refuses_old_csrf(self):
         with self.factory() as db:
             other = User(email="other-admin@example.invalid", display_name="PRIVATE-OTHER-CANARY", role="admin",
