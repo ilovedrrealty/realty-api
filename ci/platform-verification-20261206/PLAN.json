@@ -1,0 +1,194 @@
+{
+  "status": "SOURCE_ONLY_FROZEN_PENDING_ROOT_AND_NONAUTHOR_REVIEW_ALL_PRODUCT_RUNTIME_UNRUN",
+  "parent": "df76c24c8c2838749b0c09441b0426362dfd5c29",
+  "parent_tree": "d5ff8484df1edb58666e1fa3a65c6cd79dc367ca",
+  "inherited_paths": 476,
+  "ref": "codex-ci-platform-verification-20261206",
+  "namespace": "ci/platform-verification-20261206",
+  "new_paths": [
+    ".github/workflows/platform-verification-20261206.yml",
+    "ci/platform-verification-20261206/PLAN.json",
+    "ci/platform-verification-20261206/verify-source.py",
+    "ci/platform-verification-20261206/run-hosted.sh",
+    "ci/platform-verification-20261206/check-result.py",
+    "ci/platform-verification-20261206/serve_fixture.py",
+    "ci/platform-verification-20261206/run-browser.mjs",
+    "ci/platform-verification-20261206/source-manifest.json",
+    "ci/platform-verification-20261206/frontend-result.py",
+    "ci/platform-verification-20261206/contact-verify.py",
+    "ci/platform-verification-20261206/contact-result.py"
+  ],
+  "sources": {
+    "frontend": {
+      "commit": "649124c1d45ca28e1decfe1605d55bbea84dc1ad",
+      "tree": "9a3d1fe3bbbbdce3f5ca735f5843285f5761a6b3",
+      "paths": 649
+    },
+    "backend": {
+      "commit": "2cb9baf8a883dcdb4085406cba51ac210734477f",
+      "tree": "13fd16765050bc213a82b66c21b02cb3cccb19b8",
+      "paths": 398
+    },
+    "baseline": {
+      "commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+      "tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+      "paths": 340
+    },
+    "migration": {
+      "commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+      "tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+      "paths": 220
+    },
+    "relay": {
+      "commit": "3007728fd67c5889a8373e41ff3ffa5cc50d839b",
+      "tree": "80868dce147c2cd4609e303493669d0a19f09741",
+      "paths": 234
+    },
+    "previous": {
+      "commit": "8957b18520d15dac503e0e4a5ce4b2455135d601",
+      "tree": "11ab69db36eb30881e4f3086578201f584c4092d",
+      "paths": 355
+    },
+    "reference": {
+      "commit": "26ca867a1008868f7dc5f322d28dc289a7763980",
+      "tree": "3a30b7e8c5b53827b97374c18806a7cb03ef9c5c",
+      "paths": 367
+    },
+    "contact_helpers": {
+      "commit": "9eae444ae8f346251c859ba3d4a443f4fe4147ab",
+      "tree": "f249abbf126947b57160a715142fdeaf09e2928e",
+      "paths": 461
+    }
+  },
+  "source_manifest_sha256": "14b431f41713eb1f9cbeae92f14d78b7487637a769af91ba765448c794e24208",
+  "current_frontend_tests": 633,
+  "current_frontend_test_files": 72,
+  "contact_suite": {
+    "application": {
+      "commit": "2cb9baf8a883dcdb4085406cba51ac210734477f",
+      "tree": "13fd16765050bc213a82b66c21b02cb3cccb19b8",
+      "paths": 398,
+      "files": {
+        "main.py": {
+          "tuple": "100644 blob 1effef7bbfbbcce81748141188eeae97910db935",
+          "bytes": 10338,
+          "sha256": "b758bb6037f8ad65563970e9947611b54c15369eefda4862268e6055caf7bfe2",
+          "canonical_LF": true
+        },
+        "routes/contact_sharing.py": {
+          "tuple": "100644 blob 486c8ef56775a9fdb940ff9ea759259375726b15",
+          "bytes": 2197,
+          "sha256": "598bc14e365a096e3a4c97a3ccb06d2197d6ed19dcdba8d5085fcb2fe071d0bd",
+          "canonical_LF": true
+        },
+        "schemas/contact_sharing.py": {
+          "tuple": "100644 blob a7d79265f89e0c70cb456a4e039101ceac555df6",
+          "bytes": 640,
+          "sha256": "11ff2e24029f2705e43ad424d91b93c2007310444ef811d0e6757dc012f1f0f3",
+          "canonical_LF": true
+        },
+        "services/contact_sharing.py": {
+          "tuple": "100644 blob 5e0c4f2a300f84dbad9c9c0ddb18ee9b6f0f690b",
+          "bytes": 2347,
+          "sha256": "f6d242223051eb55854912470c2b9b30f49dfa1d5b69554e4c9a73034611e2c6",
+          "canonical_LF": true
+        },
+        "tests/test_contact_sharing.py": {
+          "tuple": "100644 blob e909796242bd5310c4bd42d6cd2a1dab765f3c49",
+          "bytes": 10139,
+          "sha256": "36d6b6083103388484bc6fcc17cddd5629693461e6a8763d36bfb826c3406aff",
+          "canonical_LF": true
+        }
+      },
+      "expected_models": 107,
+      "parents": [
+        "7cf753ec5dc3fb984e05316ce125f94ced77de30",
+        "4437dff3d1ab796105784d194488b971bba7194b"
+      ]
+    },
+    "suites": {
+      "contacts": {
+        "file": "tests/test_contact_sharing.py",
+        "class": "ContactSharingTests",
+        "count": 12,
+        "sha256": "36d6b6083103388484bc6fcc17cddd5629693461e6a8763d36bfb826c3406aff",
+        "methods": [
+          "test_admin_can_review_assigned_unassigned_lead_user_and_trade_minimally",
+          "test_realtor_can_review_their_new_assigned_lead",
+          "test_realtor_cannot_review_foreign_or_unassigned_leads",
+          "test_realtor_can_review_their_assigned_client_but_not_another",
+          "test_realtor_cannot_review_private_trade_or_unassigned_staff_contact",
+          "test_current_lead_reassignment_revokes_the_next_preview",
+          "test_current_client_reassignment_revokes_preview_and_list",
+          "test_current_actor_role_change_revokes_contact_access",
+          "test_authentication_verified_active_and_role_are_required",
+          "test_client_page_is_bounded_stable_and_only_currently_assigned",
+          "test_client_search_treats_wildcards_literally_and_never_broadens_scope",
+          "test_invalid_identifiers_filters_and_foreign_kinds_are_finite"
+        ],
+        "all_source_methods": [
+          "test_admin_can_review_assigned_unassigned_lead_user_and_trade_minimally",
+          "test_realtor_can_review_their_new_assigned_lead",
+          "test_realtor_cannot_review_foreign_or_unassigned_leads",
+          "test_realtor_can_review_their_assigned_client_but_not_another",
+          "test_realtor_cannot_review_private_trade_or_unassigned_staff_contact",
+          "test_current_lead_reassignment_revokes_the_next_preview",
+          "test_current_client_reassignment_revokes_preview_and_list",
+          "test_current_actor_role_change_revokes_contact_access",
+          "test_authentication_verified_active_and_role_are_required",
+          "test_client_page_is_bounded_stable_and_only_currently_assigned",
+          "test_client_search_treats_wildcards_literally_and_never_broadens_scope",
+          "test_invalid_identifiers_filters_and_foreign_kinds_are_finite"
+        ]
+      }
+    },
+    "helper_pins": {
+      "ci/native-inbox/verify.py": "388fcae33bf63234df9739ac7405c1a2d49b4914af2a32d56e9023fdb7ed144e",
+      "ci/social-groups-browser/serve_social_groups_fixture.py": "e0c5f0971c7c13ed47063907f01fa6ef01590b00fa2855eb1ecb16a38b99463e",
+      "ci/social-groups-native/catalog.py": "5869dcbd30dc659a649fc6c2bbbe2de1337904ef11e4b91d6ad1992ef7ea9c2f",
+      "ci/social-groups-native/records.py": "bffdf8900f286079807ba43e8db5c09160caaf139b1e934449b90e577c1cb5cf",
+      "ci/assignment-notifications-native/verify.py": "3241db2946da0f331fe1b8beb3f256ba8e1911a50384166a7a9f59ee00c1519e",
+      "ci/assignment-notifications-native/PLAN.json": "4a5bc624072da4c10661a48c420a2696f25cf24f877aa67ca3f84822b1117a6e",
+      "ci/public-assistant-http-native/verify.py": "0ae8aaffda6da60e24fba609ffdf595cce9658905fb646d3728ffc864eecb6d0"
+    },
+    "runtime": {
+      "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+      "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+      "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+      "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+      "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+      "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+      "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+      "pydantic": "2.8.0",
+      "client_memory_MiB": 1536,
+      "client_pids": 192,
+      "client_tmpfs_MiB": 128,
+      "postgres_memory_MiB": 768,
+      "postgres_pids": 96,
+      "postgres_tmpfs_MiB": 384,
+      "phase_seconds": 180,
+      "workflow_minutes": 55,
+      "all_clients_readonly_capdrop_all": true,
+      "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+      "httpx": "0.27.0"
+    }
+  },
+  "locale_build_ownership": "Two distinct copies of the installed pre-Landing tree. Both begin with absent .next/out; no shared output/fetch cache. Immutable base source is never built by Next.",
+  "actual_runtime": "UNRUN_ALL",
+  "retained_evidence": [
+    "Old actual HTTP18/native proofs retained, not rerun or credited as combined acceptance."
+  ],
+  "provider_activation": false,
+  "root_authored_contact_files": {
+    "contact-verify.py": {
+      "bytes": 12930,
+      "sha256": "a78df1c66299b934324677ba0013036166e254ceab56fb0b1fb11ef009297fea"
+    },
+    "contact-result.py": {
+      "bytes": 6911,
+      "sha256": "0c69807f9f1602c5ee7c17f2c400ad708457bab0cbb4407e89f6b3f67a56316b"
+    }
+  },
+  "new_file_count": 11,
+  "final_paths": 487
+}
