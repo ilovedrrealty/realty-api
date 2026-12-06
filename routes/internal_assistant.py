@@ -1,4 +1,4 @@
-"""Default-disabled authenticated internal read assistant; no mutation routes."""
+"""Default-disabled internal assistant; read turns and separately confirmed actions."""
 import asyncio
 from fastapi import APIRouter, Depends, Request
 from fastapi.exceptions import RequestValidationError
@@ -123,3 +123,28 @@ async def turn(request: Request, credentials=Depends(_optional_bearer)):
     job = boundary.submit("turn", value, ServerAuthentication(request, credentials), request.headers.getlist("x-internal-assistant-csrf"))
     output = await await_job(request, job)
     return response(InternalTurnResponse.model_validate(output).model_dump(mode="json"))
+
+
+async def action_request(request, credentials, kind, maximum):
+    value = await body(request, maximum)
+    job = boundary.submit(kind, value, ServerAuthentication(request, credentials),
+                          request.headers.getlist("x-internal-assistant-csrf"))
+    return response(await await_job(request, job))
+
+
+@router.post("/actions/preview")
+@limiter.limit("12/minute")
+async def action_preview(request: Request, credentials=Depends(_optional_bearer)):
+    return await action_request(request, credentials, "action_preview", 20000)
+
+
+@router.post("/actions/execute")
+@limiter.limit("8/minute")
+async def action_execute(request: Request, credentials=Depends(_optional_bearer)):
+    return await action_request(request, credentials, "action_execute", 1024)
+
+
+@router.post("/actions/status")
+@limiter.limit("30/minute")
+async def action_status(request: Request, credentials=Depends(_optional_bearer)):
+    return await action_request(request, credentials, "action_status", 256)

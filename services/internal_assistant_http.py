@@ -162,6 +162,11 @@ def _perform(kind, value, authentication, csrf_values, budget):
             raise InternalHTTPError(422, "invalid_assistant_request")
         return InternalSessionResponse(user_id=str(actor.identity), csrf_token=_csrf(authentication, actor),
                                        role=actor.role, model_enabled=model_enabled()).model_dump()
+    if kind in {"action_preview", "action_execute", "action_status"}:
+        _require_csrf(csrf_values, authentication, actor)
+        from services.internal_assistant_actions import perform
+        return perform(kind, value, authentication=authentication, expected_actor=actor,
+                       csrf_values=csrf_values, budget=budget)
     if kind != "turn":
         raise InternalHTTPError(422, "invalid_assistant_request")
     _require_csrf(csrf_values, authentication, actor)
@@ -204,7 +209,7 @@ def _run_reserved(kind, value, authentication, csrf_values, budget):
 
 
 def submit(kind, value, authentication, csrf_values=()):
-    if kind not in {"session", "turn"} or not _SLOTS.acquire(blocking=False):
+    if kind not in {"session", "turn", "action_preview", "action_execute", "action_status"} or not _SLOTS.acquire(blocking=False):
         raise InternalHTTPError(429, "assistant_busy")
     budget = ReadBudget(time.monotonic() + TURN_SECONDS)
     try:

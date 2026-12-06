@@ -36,6 +36,7 @@ from utils.location_quality import public_location, public_coordinate_expression
 from utils.search_geometry import INVALID_SHAPE, Polygon, Radius, parse_shape
 from utils import listing_room_tour as room_tour
 from services import listing_performance
+from services import listing_writes
 
 router = APIRouter(prefix="/listings", tags=["listings"])
 
@@ -453,21 +454,7 @@ def get_deal_listings(response: Response, db: Session = Depends(get_db)):
 def create_listing(body: ListingCreate, user=Depends(require_role("realtor", "admin", "owner")), db: Session = Depends(get_db)):
     if user.role == "owner" and body.transaction != "rent":
         raise HTTPException(status_code=422, detail="Owners may only submit rental listings.")
-    extra: dict = {}
-    if user.role == "owner":
-        extra["owner_id"] = user.id
-    submitted = body.model_dump()
-    location_evidence = {key: submitted.pop(key) for key in ("latitude", "longitude", "maps_url")}
-    listing = Listing(
-        **submitted,
-        submitted_by=user.id,
-        status="active" if user.role == "admin" else "pending_approval",
-        **extra,
-    )
-    db.add(listing)
-    db.flush()  # get listing.id before commit
-    stage_location_change(db, listing, location_evidence, user.id, new_submission=True)
-    db.add(ListingEvent(listing_id=listing.id, event_type="submitted", actor_id=user.id))
+    listing, _event = listing_writes.stage_create(db, body, user)
     try:
         listing.share_image_url = generate_share_image(listing)
     except Exception:
@@ -620,20 +607,7 @@ def update_listing(listing_id: UUID, body: ListingUpdate, user=Depends(get_curre
         db.refresh(listing)
         return listing
 
-    was_rejected = listing.status == "rejected"
-    # Explicit null location fields clear candidate evidence. Other nullable
-    # input keeps the existing generic-edit behavior of ignoring null values.
-    changed = {key: value for key, value in update_data.items()
-               if value is not None or key in {"latitude", "longitude", "maps_url"}}
-    if room_tour.changed_gallery(listing, changed):
-        room_tour.invalidate_room_tour(db, listing)
-    stage_location_change(db, listing, changed, user.id)
-    for field, value in changed.items():
-        setattr(listing, field, value)
-    if was_rejected:
-        listing.status = "pending_approval"
-        listing.rejection_reason = None
-    listing.updated_at = datetime.now(timezone.utc)
+    changed = listing_writes.stage_direct_edit(db, listing, body, user)
     maybe_regenerate_share_image(listing, changed.keys())
     db.commit()
     db.refresh(listing)
@@ -649,6 +623,5 @@ def archive_listing(listing_id: UUID, user=Depends(get_current_user), db: Sessio
     if listing.submitted_by != user.id and listing.assigned_realtor_id != user.id and user.role != "admin":
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-    listing.status = "archived"
-    room_tour.invalidate_room_tour(db, listing)
+    listing_writes.stage_archive(db, listing)
     db.commit()

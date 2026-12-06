@@ -49,3 +49,4 @@ from .native_inbox import (InboxPreference, InboxBlock, InboxConversation, Inbox
     InboxEntry, InboxReadState, InboxAudit)
 
 from .assignment_notification import AssignmentEvent, AssignmentEmailJob
+from .internal_assistant_action import InternalAssistantAction
