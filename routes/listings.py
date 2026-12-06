@@ -360,19 +360,14 @@ def get_listing_filter_options(db: Session = Depends(get_db)):
 
 
 def _my_listings_base_query(db: Session, user):
+    from services.listing_scope import my_listing_scope
     Submitter = aliased(User)
     leads_subq = (
         db.query(Lead.property_id, func.count(Lead.id).label("cnt"))
         .group_by(Lead.property_id)
         .subquery()
     )
-    # Owners see listings where they are submitted_by (legacy) OR owner_id (new flow)
-    if user.role == "admin":
-        filter_cond = or_(Listing.submitted_by == user.id, Listing.owner_id == user.id, Listing.assigned_realtor_id == user.id)
-    elif user.role == "owner":
-        filter_cond = or_(Listing.submitted_by == user.id, Listing.owner_id == user.id)
-    else:
-        filter_cond = or_(Listing.submitted_by == user.id, Listing.assigned_realtor_id == user.id)
+    filter_cond = my_listing_scope(user)
     return (
         db.query(Listing, leads_subq.c.cnt, Submitter)
         .outerjoin(leads_subq, leads_subq.c.property_id == Listing.id)

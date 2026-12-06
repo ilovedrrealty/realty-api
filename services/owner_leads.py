@@ -11,6 +11,15 @@ PUBLIC_FIELDS = ("id", "property_id", "property_title", "name", "email", "phone"
                  "created_at", "assigned_at", "contacted_at", "closed_at", "assigned_realtor_id", "assigned_realtor_name")
 
 
+def owner_inquiry_scope(user):
+    """Keep current-owner and legacy-no-owner rules identical across readers."""
+    inquiry = Lead.type == "property_inquiry"
+    if user.role == "admin":
+        return inquiry
+    return and_(inquiry, or_(Listing.owner_id == user.id,
+                and_(Listing.owner_id.is_(None), Listing.submitted_by == user.id)))
+
+
 def owner_lead_page(db, user, *, page=1, state="all", property_id=None):
     agent = aliased(User)
     query = select(Lead.id, Lead.property_id, Listing.title.label("property_title"), Lead.name,
@@ -18,11 +27,7 @@ def owner_lead_page(db, user, *, page=1, state="all", property_id=None):
         Lead.contacted_at, Lead.closed_at, Lead.assigned_realtor_id,
         agent.display_name.label("assigned_realtor_name")).select_from(Lead).join(
             Listing, Listing.id == Lead.property_id).outerjoin(agent, agent.id == Lead.assigned_realtor_id
-        ).where(Lead.type == "property_inquiry")
-    if user.role != "admin":
-        # A former submitter must not retain access after a real owner transfer.
-        query = query.where(or_(Listing.owner_id == user.id,
-            and_(Listing.owner_id.is_(None), Listing.submitted_by == user.id)))
+        ).where(owner_inquiry_scope(user))
     if property_id is not None:
         # A foreign and an unknown property produce the same empty scoped feed.
         query = query.where(Listing.id == property_id)
