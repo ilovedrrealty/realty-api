@@ -22,6 +22,8 @@ ERRORS = {"Failure", "AssertionError", "RuntimeError", "ValueError", "TypeError"
           "TimeoutExpired", "OperationalError", "ProgrammingError", "IntegrityError", "other"}
 PG_CONNECTIONS, LOCAL_SOCKETS, EXTERNAL_SOCKETS = [], [], []
 AUTH_CALLS = []
+INVENTORY = []
+INVENTORY_EMITTED = False
 
 
 class Failure(RuntimeError):
@@ -35,6 +37,13 @@ def require(value, reason):
 
 def emit(kind, value):
     print("INTERNAL_ASSISTANT_READS_NATIVE_" + kind + " " + json.dumps(value, sort_keys=True, separators=(",", ":")), flush=True)
+
+
+def emit_inventory():
+    global INVENTORY_EMITTED
+    if INVENTORY and not INVENTORY_EMITTED:
+        emit("INVENTORY", INVENTORY[0])
+        INVENTORY_EMITTED = True
 
 
 def load(path, name):
@@ -161,7 +170,10 @@ def run():
             stack.enter_context(guard)
         module = load(filename, "owned_internal_assistant_reads")
         from database import Base
+        import models.trade_contact
         from utils import auth as actual_auth
+        # Capture only finite counts/flags, never table names or captured output.
+        INVENTORY.append({"registered_models": len(Base.metadata.tables), "main_present": "main" in sys.modules})
         require(len(Base.metadata.tables) == 107 and "main" not in sys.modules, "exact107_models_main_absent_required")
         original_auth = actual_auth.get_current_user
         async def observed_auth(*args, **kwargs):
@@ -174,6 +186,7 @@ def run():
             "exact_selected_methods_no_skip_required")
         result = unittest.TestResult()
         unittest.TestSuite(case(name) for name in methods).run(result)
+    emit_inventory()
     emit("COUNTS", {"suite": "reads", "expected": 20, "run": result.testsRun,
         "failures": len(result.failures), "errors": len(result.errors), "skipped": len(result.skipped)})
     for name in sorted({getattr(item, "_testMethodName", "fixture_setup_or_cleanup") for item, _ in result.failures + result.errors}):
@@ -208,6 +221,7 @@ if __name__ == "__main__":
     try:
         run()
     except Exception as error:
+        emit_inventory()
         kind = type(error).__name__ if type(error).__name__ in ERRORS else "other"
         state = getattr(getattr(error, "orig", error), "pgcode", None)
         emit("FAILURE", {"stage": STAGE if STAGE in PHASES else "source", "error_type": kind,

@@ -1,12 +1,12 @@
 {
-  "status": "SOURCE_ONLY_UNRUN_NATIVE20_NO_ACTIVATION",
+  "status": "SOURCE_ONLY_FROZEN_CORRECTION_PENDING_REVIEW_ALL_NATIVE20_UNRUN",
   "client_date": "2026-12-06",
-  "operations_parent": "1a7554be9df975e051343f42150d01488b103d6d",
-  "operations_parent_tree": "f4e72517a694ce92730d32739f306647d2f4d353",
-  "ref": "codex-ci-internal-assistant-reads-native-20261206",
-  "inherited_paths": 466,
-  "total_paths": 471,
-  "new_paths": 5,
+  "operations_parent": "f57a8aa9e2599f2e5d2e8d2aa57f51ce6e5668bd",
+  "operations_parent_tree": "eae3aef5453d6e3bf3b1c85d542d050859de973e",
+  "ref": "codex-ci-internal-assistant-reads-native-v2-20261206",
+  "inherited_paths": 471,
+  "total_paths": 472,
+  "new_paths": 1,
   "application": {
     "commit": "c60f2f824f0d9ad8bc5030834f9e1a6c6b4d22cb",
     "tree": "28b41a67d54298b8a6fa1f2ab795181c42f6fdda",
@@ -166,18 +166,21 @@
       "production activation"
     ]
   },
+  "operations_base": "1a7554be9df975e051343f42150d01488b103d6d",
+  "operations_base_tree": "f4e72517a694ce92730d32739f306647d2f4d353",
+  "modified_paths": 4,
+  "correction": "Explicitly register omitted models.trade_contact before unchanged107/main guard. Emit finite actual model count/main flag outside captured raw test text; inventory alone cannot satisfy acceptance. Preserve c60 application and all20 methods/limits.",
   "local_checks": {
-    "status": "PASS_STDLIB_SOURCE_AND_SYNTHETIC_PARSER_ONLY",
+    "status": "PASS_FINITE_SOURCE_AND_SYNTHETIC_PROTOCOL_ONLY",
     "Python_AST_files": 2,
-    "embedded_Python_AST_blocks": 1,
-    "source_syntax_diagnostics": 0,
-    "connection_guard_and_public_objects_AST_exact_1a": true,
-    "all7_helper_pins_canonical": true,
-    "runtime_caps_dependencies_exact_1a": true,
-    "positive_parser_control": 1,
-    "negative_parser_controls": 41,
-    "product_tests_executed": 0,
-    "app_import_HTTP_PG_provider_model_runtime": false,
-    "Bash_syntax": "UNRUN_NO_LOCAL_BASH; workflow requires bash-n before app execution"
+    "embedded_source_AST": 1,
+    "diagnostics": 0,
+    "positive_protocol_controls": 2,
+    "negative_protocol_controls": 42,
+    "inventory_alone_cannot_pass": true,
+    "application_suite_runtime_helperpins_exact_f57": true,
+    "all20_product_tests_unrun": true,
+    "Bash_syntax": "UNRUN; new workflow mandates bash-n",
+    "source_control_helper_correction": "Initial local helper mistakenly treated a parsed-but-refused inventory as acceptance; corrected helper, checker/application unchanged."
   }
 }

@@ -57,12 +57,16 @@ def parse(raw, mode):
         if not line:
             continue
         require(len(line.encode()) <= 4096)
-        match = re.fullmatch(r"INTERNAL_ASSISTANT_READS_NATIVE_(COUNTS|FAILED_METHOD|FAILURE|RESULT) (.+)", line)
+        match = re.fullmatch(r"INTERNAL_ASSISTANT_READS_NATIVE_(INVENTORY|COUNTS|FAILED_METHOD|FAILURE|RESULT) (.+)", line)
         require(match is not None)
         kind, value = match[1], json.loads(match[2], object_pairs_hook=pairs,
             parse_constant=lambda _item: (_ for _ in ()).throw(ValueError()))
         require(type(value) is dict)
-        if kind == "COUNTS":
+        if kind == "INVENTORY":
+            require(set(value) == {"registered_models", "main_present"}
+                    and type(value["registered_models"]) is int and 0 <= value["registered_models"] <= 2048
+                    and type(value["main_present"]) is bool)
+        elif kind == "COUNTS":
             require(set(value) == {"suite", "expected", "run", "failures", "errors", "skipped"})
             exact({"suite": value["suite"], "expected": value["expected"]}, {"suite": mode, "expected": count})
             for key in ("run", "failures", "errors", "skipped"):
@@ -84,7 +88,7 @@ def parse(raw, mode):
             exact(value, expected_result(mode, count, value["owned_pg_connections"], value["loopback_socket_calls"], value["actual_existing_auth_calls"]))
         records.append((kind, value))
         require(len(records) <= count + 4)
-    for kind in ("COUNTS", "RESULT", "FAILURE"):
+    for kind in ("INVENTORY", "COUNTS", "RESULT", "FAILURE"):
         require(sum(item == kind for item, _value in records) <= 1)
     failures = [value["method"] for kind, value in records if kind == "FAILED_METHOD"]
     require(len(failures) == len(set(failures)))
@@ -99,7 +103,8 @@ def accepted(records, mode, client, native, running, oom):
     count = PLAN["suites"][mode]["count"]
     results = [value for kind, value in records if kind == "RESULT"]
     counts = [value for kind, value in records if kind == "COUNTS"]
-    return len(results) == len(counts) == 1 and counts[0] == {
+    inventory = [value for kind, value in records if kind == "INVENTORY"]
+    return inventory == [{"registered_models": 107, "main_present": False}] and len(results) == len(counts) == 1 and counts[0] == {
         "suite": mode, "expected": count, "run": count, "failures": 0, "errors": 0, "skipped": 0}
 
 

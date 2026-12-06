@@ -4,7 +4,7 @@ umask 077
 die() { printf 'INTERNAL_ASSISTANT_READS_NATIVE_REFUSED %s\n' "$1" >&2; exit 1; }
 bounded() { timeout --kill-after=8s "$@"; }
 [[ $# == 4 && ${GITHUB_ACTIONS:-} == true && ${GITHUB_REPOSITORY:-} == ilovedrrealty/realty-api &&
-   ${GITHUB_REF:-} == refs/heads/codex-ci-internal-assistant-reads-native-20261206 && ${GITHUB_RUN_ATTEMPT:-} == 1 &&
+   ${GITHUB_REF:-} == refs/heads/codex-ci-internal-assistant-reads-native-v2-20261206 && ${GITHUB_RUN_ATTEMPT:-} == 1 &&
    ${GITHUB_SHA:-} =~ ^[a-f0-9]{40}$ && ${GITHUB_RUN_ID:-} =~ ^[1-9][0-9]{0,19}$ &&
    ${RUNNER_ENVIRONMENT:-} == github-hosted && ${RUNNER_OS:-} == Linux && ${RUNNER_ARCH:-} == X64 ]] || die EXACT_HOSTED_EVENT_REQUIRED
 ops="$1"; application="$2"; dependencies="$3"; recipe="$4"
@@ -21,14 +21,20 @@ plan=json.loads((ops/'ci/internal-assistant-reads-native-20261206/PLAN.json').re
 def git(root,*args):return subprocess.check_output(['git','-C',str(root),*args]).decode().strip()
 def tree(root,ref):return {p.decode():m.decode() for x in subprocess.check_output(['git','-C',str(root),'ls-tree','-rz',ref]).split(b'\0') if x for m,p in [x.split(b'\t',1)]}
 for root in (ops,application,dependencies,recipe):assert not git(root,'status','--porcelain=v1','--untracked-files=all')
-paths={'.github/workflows/internal-assistant-reads-native-20261206.yml',*[f'ci/internal-assistant-reads-native-20261206/{p}' for p in ('PLAN.json','run-hosted.sh','verify.py','check-result.py')]}
+modified={f'ci/internal-assistant-reads-native-20261206/{p}' for p in ('PLAN.json','run-hosted.sh','verify.py','check-result.py')}
+added={'.github/workflows/internal-assistant-reads-native-v2-20261206.yml'}
 assert git(ops,'rev-parse','HEAD')==os.environ['GITHUB_SHA']
-assert git(ops,'show','-s','--format=%P','HEAD')==plan['operations_parent']=='1a7554be9df975e051343f42150d01488b103d6d'
-assert git(ops,'rev-parse','HEAD^^{tree}')==plan['operations_parent_tree']=='f4e72517a694ce92730d32739f306647d2f4d353'
-old,current=tree(ops,'HEAD^'),tree(ops,'HEAD')
-assert len(old)==466 and len(current)==471 and current.keys()-old.keys()==paths and all(current[p]==v for p,v in old.items())
-assert set(git(ops,'diff','--name-only','HEAD^','HEAD').splitlines())==paths
-assert set(git(ops,'diff','--diff-filter=A','--name-only','HEAD^','HEAD').splitlines())==paths
+assert git(ops,'show','-s','--format=%P','HEAD')==plan['operations_parent']=='f57a8aa9e2599f2e5d2e8d2aa57f51ce6e5668bd'
+assert git(ops,'rev-parse','HEAD^^{tree}')==plan['operations_parent_tree']=='eae3aef5453d6e3bf3b1c85d542d050859de973e'
+assert git(ops,'show','-s','--format=%P','HEAD^')==plan['operations_base']=='1a7554be9df975e051343f42150d01488b103d6d'
+assert git(ops,'rev-parse',plan['operations_base']+'^{tree}')==plan['operations_base_tree']=='f4e72517a694ce92730d32739f306647d2f4d353'
+old,current,original=tree(ops,'HEAD^'),tree(ops,'HEAD'),tree(ops,plan['operations_base'])
+assert len(original)==466 and len(old)==471 and len(current)==472 and current.keys()-old.keys()==added and not old.keys()-current.keys()
+assert {p for p in old if old[p]!=current[p]}==modified and all(current[p]==v for p,v in old.items() if p not in modified)
+assert all(current[p]==v for p,v in original.items())
+assert set(git(ops,'diff','--name-only','HEAD^','HEAD').splitlines())==modified|added
+assert set(git(ops,'diff','--diff-filter=A','--name-only','HEAD^','HEAD').splitlines())==added
+assert set(git(ops,'diff','--diff-filter=M','--name-only','HEAD^','HEAD').splitlines())==modified
 pin=plan['application']
 assert git(application,'rev-parse','HEAD')==pin['commit']=='c60f2f824f0d9ad8bc5030834f9e1a6c6b4d22cb'
 assert git(application,'rev-parse','HEAD^{tree}')==pin['tree']=='28b41a67d54298b8a6fa1f2ab795181c42f6fdda'
@@ -59,7 +65,7 @@ for directory,key in ((dependencies,'dependency'),(recipe,'recipe')):
  assert git(directory,'rev-parse','HEAD')==runtime[key+'_commit'] and git(directory,'rev-parse','HEAD^{tree}')==runtime[key+'_tree']
 assert (application/'requirements.txt').read_bytes()==(dependencies/'requirements.txt').read_bytes()+b'openpyxl==3.1.5\ndefusedxml==0.7.1\net-xmlfile==2.0.0\n'
 assert hashlib.sha256((recipe/'ci/migration/services163.Dockerfile').read_bytes()).hexdigest()==runtime['dockerfile_sha256']
-print('INTERNAL_ASSISTANT_READS_NATIVE_SOURCE exact=true inherited_paths=466 source_paths=402 cases=20 modes=1 model_created=107 genuine_migration=false frontend_build=false')
+print('INTERNAL_ASSISTANT_READS_NATIVE_SOURCE exact=true immutable_base_paths=466 parent_paths=471 source_paths=402 cases=20 modes=1 model_created=107 genuine_migration=false frontend_build=false')
 PY_SOURCE
 [[ -d ${RUNNER_TEMP:-} && $(realpath "$RUNNER_TEMP") == "$RUNNER_TEMP" ]] || die OWNED_SCRATCH_REQUIRED
 nonce=$(python3 -I -S -B -c 'from uuid import uuid4;print(uuid4().hex)')
