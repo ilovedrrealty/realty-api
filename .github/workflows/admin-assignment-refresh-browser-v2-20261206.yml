@@ -1,0 +1,43 @@
+name: Isolated legacy99 assignment refresh and ENES
+on:
+  push:
+    branches: [codex-ci-admin-assignment-refresh-browser-v2-20261206]
+permissions:
+  contents: read
+concurrency:
+  group: admin-assignment-refresh-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  focused:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' &&
+      github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_attempt == 1 && github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Read exact reviewed operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: build-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact reviewed account assignment refresh source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilovedrrealty/iLoveDRRealty
+          ref: 5bf9d62b55aaffee7c1efb90b4fe3c8e952cbad1
+          path: frontend-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Run focused10 TSC Vite and owned assignment UI
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/build-ops/ci/admin-assignment-refresh-browser-v2-20261206/run-hosted.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/build-ops" "$GITHUB_WORKSPACE/frontend-source"
