@@ -1,0 +1,447 @@
+{
+  "status": "SOURCE_ONLY_OWNED_NATIVE_ARCHIVE_PENDING_REVIEW_UNRUN",
+  "schema": 1,
+  "operations": {
+    "parent": "7ee1525193890f1e22e82c4d91cfea9296154b34",
+    "parent_tree": "23f87e2abbc9adc5ca2d0e920b342f1f11aed9d8",
+    "ref": "codex-ci-native-custom-archive-20261206",
+    "old_paths": 229,
+    "new_paths": 6,
+    "total_paths": 235,
+    "all229_inherited_immutable": true
+  },
+  "new_paths": [
+    ".github/workflows/backup-native-custom-archive.yml",
+    "ci/backup-native-custom-archive/PLAN.json",
+    "ci/backup-native-custom-archive/run-hosted.sh",
+    "ci/backup-native-custom-archive/verify.py",
+    "ci/backup-native-custom-archive/check-result.py",
+    "ci/backup-native-custom-archive/frozen-archive-sources.json"
+  ],
+  "inherited_pins": {
+    ".github/workflows/backup-query-compatibility.yml": "a7e8cca088ef2c1113b87a58b892891fd50bd9f7132523c9c101037944d67014",
+    "ci/backup-query-compatibility/requirements.txt": "3412fd2f86d6ad95ca998cd69b3c58aae852b04801bb72d08042f01066d66bd9",
+    "ci/backup-query-compatibility/run-hosted.sh": "0c6f7436fb62228f7f81b6c47a0de13fbd6de4ec838bface44d3d2ffe3e9c0b8",
+    "ci/backup-query-compatibility/source-manifest.json": "286a082607ab69bb986eb40380b762c335911cb781efa4dead19fbe96f2ce887",
+    "ci/backup-query-compatibility/verify-synthetic.py": "6462912c23fa3b25589d1885b837f633d9d2df0f483c8bd162446da4dbddc908",
+    "ci/backup-query-compatibility/workspace/outputs/property-network-20261101/backup-query-compatibility-20261118/make-daily-full-public-query-v2.py": "b2dd42e123ffe718a0759dd9b9000e6e2e197b50c6ba6135801903ec28a05658",
+    "ci/backup-query-compatibility/workspace/outputs/website-growth-20261022/backups/daily-schema-catalog-read-only.sql": "06b8e6c46068e10845b4e17122906c336cbc704804bb1809f1e2f4b71910920d",
+    "ci/backup-query-compatibility/workspace/outputs/website-growth-20261022/backups/finalize-daily-full-public-backup.py": "2b31968a446d240fcf312a21fc44cb7aa0587773c803b0911f9571ec312a8d8c",
+    "ci/backup-query-compatibility/workspace/outputs/website-growth-20261022/backups/make-daily-compressed-query.py": "a2050dacc7f118b45e495bbba63f9ddc8a694528e427e2e6682585d49b4f1202",
+    "ci/backup-query-compatibility/workspace/outputs/website-growth-20261022/backups/make-daily-full-public-query.py": "1234f9b892a3c491ad0a7057e3c5e8bc983430232bb931b286a5fcbc352daa29",
+    "ci/backup-query-compatibility/workspace/outputs/website-growth-20261022/backups/receive-daily-compressed-snapshot.py": "c587281e57bcb1c2aa3fc02d8b10290b278e2b216db59d4c78140550322d8545",
+    "ci/backup-query-v4-native/candidate/make-daily-full-public-query-v3.py": "15dfcfff1630e377fab399067efa249186f8c7aadb50ec1890b0213bd67e0768",
+    "ci/backup-query-v4-native/candidate/make-daily-full-public-query-v4.py": "831bf05fa10e7cb3ad387cfdf89991ea5fa64245560b68487a1370866b26f8b3",
+    "ci/backup-query-v4-native/candidate/test-query-v4.py": "9944fa2f97529ccb3c1218591993b0e5883df9feeae11cb0667e07cfc82418ae",
+    "ci/backup-query-v4-native/fixture-table-names.json": "a703b97ad659b3f41c36c4b7ab470fd74751d79c02c2f2a72b63911620e16eb0",
+    "ci/backup-query-v4-native/candidate/make-daily-full-public-query-v5.py": "cf3b4432bfcb76fc5362a441869f28b45e3c2a2a12e62f20be6af7e01fa10c64",
+    "ci/backup-query-v4-native/candidate/test-query-v5.py": "952da58d8e836467f1936f4b64a7da2ebb6d62bd178e8c1bd7c26e6fd81ed737",
+    "ci/backup-query-v4-native/verify-native.py": "b2565a1b76eec78df9252f3ab08d4b30bc2ee308c40982a29002459761b1d500",
+    "ci/backup-transport-stages-native/candidate/make-daily-compressed-query-staged-v1.py": "47691ecbf43a9ffecf5e9670573d2521281df386fa789d04dfba32de350bb7f5",
+    "ci/backup-transport-stages-native/candidate/test-transport-staged-v1.py": "a7fea81912e5cd3d520363364dffd228e9d0d098d29b4e8c5e6bc7d164e0158b",
+    "ci/backup-transport-stages-native/verify-native.py": "23cdd8359c2c6ebdb712cc1ca89a3b51a2dadd853436e24ebdee429d28cb2cf5",
+    "ci/backup-transport-json-native/verify-native.py": "a835e9b41edf7e29822ecca4bb67254b7cbf11701960bb702f1efd3b5995b78f",
+    "ci/backup-transport-json-native/check-result.py": "45588f26c30d04a4b1bcb7df993bee0b858cdab9fd59b033ab5f658f17d05fe2",
+    "ci/backup-transport-json-native/candidate/make-daily-compressed-query-json-v1.py": "a964425d0f5ba6d76ab89ffb7ba78acbbae47df30b9bf6818c528915bf558c1c",
+    "ci/backup-transport-json-native/candidate/test-transport-json-v1.py": "1fdf9d584b2f6272e1f63ff2729ad7e3366c93fe523a3ad2e013155c0c34249c",
+    "ci/backup-capacity-1g-native/check-result.py": "b6ec0f03645e517cb6e0d2963bb3ef898d08a46769cdade05242b8c6a3b6298b",
+    "ci/backup-current-pressure-native/verify-native.py": "dfc6be4fb6a12491f5b6a6dfbcb95fd93a3c59d1cc2ac2cdae792228c4966d98",
+    "ci/backup-current-pressure-native/PLAN.json": "4827a4d9a78e7c48421d788a8b4d997f21bae9fd88c79884aa06848041539bb0"
+  },
+  "selected_fixture_ASTs": {
+    "ci/backup-query-v4-native/verify-native.py": {
+      "Refused": "122021b3feb22541d3b48966004dbe43be2285fcdd20184c5b0274dee33258ca",
+      "require": "013bd55305195b40dfbceb90787dde0bb1fcad6ca0fc583f48f82806c9957d6e",
+      "capture_sqlstate": "99e1b463462974429b1863667e6e9206f8f680c514add22ff69c38f75ba7c3f9",
+      "rows": "99e3620973ec2c6e3bac0d142a3da1224e57b25862981be7dfc7e9ed682662af",
+      "seed_trade": "b912d43ba0b0f4483c5bfb7e1582cbff6f03519a8daa1984870e82aa74dcc8a3",
+      "seed_storage": "2df7677425baf29af3881ebbd605a2b33b7354fb33a2f1ed74dadeb531e37bf4"
+    },
+    "ci/backup-current-pressure-native/verify-native.py": {
+      "PressureRefused": "f03244a1f8847f7c39f2547e69be5ec0d5a7e57228a7d4a50ccbcb49ae38dc90",
+      "require": "9b61cb38a3b5362390e16a434a4fb9703f7bd5ebcce5992f25cab0e839469c09",
+      "lengths": "cf5744eede53aa6da6474286715ef5107b9c946c7376948ac4219309e004e51c",
+      "pad": "6f0312d0dc8598780a05c1ec4a811cb373784342205d7fef3d36829b677a6d84",
+      "seed_public": "df2549af0357a9853c5d4844063dd95cb6d88c1abd319742a85198f4be599e4c",
+      "seed_inventory": "5d9d89b0a04a22f4b750a1aaeb890a00bc63ae24b0b363bcbef0888ba38e302d",
+      "measure": "7430e7e023661b0ac7134af59f6106c68eb485aa3422cf9c4ac7006466933f47",
+      "record_profile": "5bbd397e8b03e8d1074793f834c90baa84562db91b358113a60c1651eb13d3d7"
+    }
+  },
+  "initialization_statement_AST_SHA256": "90771368311c9476bce69bd8a70bf00680d9e1bcbe32d93864f71073e6590356",
+  "initialization_extraction": "Exact second With block plus final unchanged seed_trade(database,3,4)/seed_storage(database,17) calls from immutable create_fixture; host creates/marks both DBs, so no CREATE/COMMENT fake or production endpoint validation is used. Old function and all inherited files remain unchanged.",
+  "archive_source_bundle": {
+    "path": "ci/backup-native-custom-archive/frozen-archive-sources.json",
+    "bytes": 34002,
+    "sha256": "0776d7300efda2a38bb24fd0b258c9922718de2a48c05783f5151167df104df0",
+    "sources": {
+      "owner-backup-and-restore.py": {
+        "original_path": "outputs/website-growth-20261022/backups/owner-backup-and-restore.py",
+        "bytes": 26507,
+        "sha256": "11ce425c5507d3dc7d185e97605c07e7f94cf1047357d08c13c0c5b12cc6dc23"
+      },
+      "setup-encrypted-backups.py": {
+        "original_path": "outputs/setup-encrypted-backups.py",
+        "bytes": 6319,
+        "sha256": "d5a01eaf052ca03062f7de698936ce8e65726c2f30a85c5b3c0d3e45a94368aa"
+      }
+    }
+  },
+  "current_profile": {
+    "source_plan": "ci/backup-current-pressure-native/PLAN.json",
+    "sha256": "4827a4d9a78e7c48421d788a8b4d997f21bae9fd88c79884aa06848041539bb0",
+    "tables": [
+      "activity_log",
+      "alembic_version",
+      "anonymous_leads",
+      "bookings",
+      "bulk_import_jobs",
+      "client_shortlist_grants",
+      "client_shortlist_items",
+      "client_shortlists",
+      "deal_requests",
+      "development_inventories",
+      "development_inventory_events",
+      "development_inventory_revisions",
+      "editorial_events",
+      "editorial_pages",
+      "editorial_revisions",
+      "inquiries",
+      "lead_delivery_jobs",
+      "lead_delivery_worker_state",
+      "leads",
+      "listing_arrival_guides",
+      "listing_daily_views",
+      "listing_edits",
+      "listing_events",
+      "listing_floor_plans",
+      "listing_location_review_revisions",
+      "listing_location_reviews",
+      "listing_performance_entries",
+      "listing_view_coverage",
+      "listings",
+      "network_audit",
+      "network_blocks",
+      "network_due_work_actions",
+      "network_due_work_dispositions",
+      "network_due_work_preferences",
+      "network_group_actions",
+      "network_group_comments",
+      "network_group_invite_links",
+      "network_group_media",
+      "network_group_memberships",
+      "network_group_posts",
+      "network_groups",
+      "network_history_share_actions",
+      "network_history_shares",
+      "network_maintenance_actions",
+      "network_maintenance_occurrences",
+      "network_maintenance_preferences",
+      "network_maintenance_schedules",
+      "network_media",
+      "network_milestones",
+      "network_post_comments",
+      "network_posts",
+      "network_project_comments",
+      "network_project_members",
+      "network_project_updates",
+      "network_projects",
+      "network_properties",
+      "network_property_custody_actions",
+      "network_property_custody_transfers",
+      "network_service_actions",
+      "network_service_conversation_messages",
+      "network_service_favorites",
+      "network_service_negotiation_messages",
+      "network_service_preferences",
+      "network_service_proposals",
+      "network_service_recipients",
+      "network_service_referral_events",
+      "network_service_referrals",
+      "network_service_requests",
+      "network_service_reviews",
+      "network_service_work",
+      "network_service_work_actions",
+      "pending_users",
+      "professional_profile_revisions",
+      "professional_profiles",
+      "property_management_records",
+      "property_management_revisions",
+      "property_viewings",
+      "research_workspaces",
+      "saved_homes",
+      "seller_valuation_comparables",
+      "seller_valuation_follow_ups",
+      "seller_valuation_intakes",
+      "seller_valuation_workspaces",
+      "settings",
+      "social_network_profiles",
+      "trade_contact_sources",
+      "trade_contacts",
+      "transaction_document_versions",
+      "transaction_documents",
+      "transaction_room_events",
+      "transaction_room_grants",
+      "transaction_room_milestones",
+      "transaction_room_tasks",
+      "transaction_rooms",
+      "upgrade_requests",
+      "users",
+      "viewing_itineraries",
+      "website_settings",
+      "website_settings_revisions"
+    ],
+    "metric_order": [
+      "rows",
+      "row_JSON_SUM",
+      "quoted_row_JSON_SUM",
+      "max_row_JSON",
+      "max_quoted_row_JSON",
+      "bin1",
+      "bin2",
+      "bin3",
+      "bin4",
+      "bin5",
+      "bin6"
+    ],
+    "measured": {
+      "public_summary": {
+        "path": "outputs/property-network-20261101/backup-shape-actual-20261127/public-actual-summary.json",
+        "bytes": 55820,
+        "sha256": "7ba877952d482b1d502a3d16e2a2e6e54c36d8ce508d821426a7b0d9ea3601e8"
+      },
+      "storage_summary": {
+        "path": "outputs/property-network-20261101/backup-shape-actual-20261127/storage-actual-summary.json",
+        "bytes": 2011,
+        "sha256": "ce5c96368d156ae82c227b9eb8ac73ad497121c074371063dc166e9c759ad901"
+      },
+      "root_actual": {
+        "path": "outputs/property-network-20261101/backup-shape-actual-20261127/ROOT-ACTUAL-MEASUREMENT.json",
+        "bytes": 3290,
+        "sha256": "5817dd21a0d8147b5dddc092498d0e251cd6ad75ad224dc41b549e368fb9a3ed"
+      },
+      "public_bundle": {
+        "path": "outputs/property-network-20261101/backup-shape-actual-20261127/public-actual-bundle.json",
+        "bytes": 63613,
+        "sha256": "4b743e9f20591002a78b47cc201a98a51284199346906701a7e85a8d64b79a05"
+      },
+      "storage_bundle": {
+        "path": "outputs/property-network-20261101/backup-shape-actual-20261127/storage-actual-bundle.json",
+        "bytes": 2732,
+        "sha256": "4246292a84ba655fbcd4f571f3deec02dc54acd47f4de362b28e10444ad7595e"
+      }
+    },
+    "selected_budgets": {
+      "synthetic_raw_row_reserve": {
+        "table": "bookings",
+        "rows": 256,
+        "row_bytes": 32768,
+        "bytes": 8388608
+      },
+      "required_observed_whole_phase_headroom_bytes": 134217728,
+      "qualification": "Selected test budgets, not measured schema/envelope/allocator/background requirements or a production-safe guarantee."
+    },
+    "claim": "Simplified synthetic99-name current-numeric shape +storage2; two binary sentinels +8MiB selected reserve. Not genuinec4 or copied data. All existing numerical minima remain mandatory.",
+    "measurement_freshness": "Immutable Nov27 measured numeric basis is reused exactly. This source-only owned proof is not a fresh Dec6 production shape read or production recovery claim."
+  },
+  "runtime": {
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "python": "3.11",
+    "psycopg2": "2.9.9",
+    "cryptography": "50.0.2",
+    "PG_memory_bytes": 1073741824,
+    "client_memory_bytes": 1073741824,
+    "swap_bytes": 0,
+    "PG_pids": 96,
+    "client_pids": 128,
+    "PG_CPUs": 1,
+    "client_CPUs": 2,
+    "client_tmpfs_bytes": 134217728,
+    "SQL_ms": 60000,
+    "lock_ms": 1000,
+    "phase_seconds": 480,
+    "selected_required_headroom_each_bytes": 134217728,
+    "max_archive_bytes": 67108864,
+    "max_row_bytes": 1048576
+  },
+  "fixed_bridge": {
+    "mount": "/handoff",
+    "directory_mode": "0700",
+    "metadata_max_bytes": 1024,
+    "raw_files": [
+      "dump.pgcustom",
+      "sealed.ildrenc",
+      "recovered.pgcustom"
+    ],
+    "metadata_files": [
+      "ready.json",
+      "dump-done.json",
+      "restore-ready.json",
+      "restore-done.json",
+      "client-ready.json",
+      "start.json",
+      "proof-ready.json",
+      "release.json"
+    ],
+    "client_created_status": [
+      "ready.json",
+      "restore-ready.json",
+      "client-ready.json",
+      "proof-ready.json"
+    ],
+    "host_created_status": [
+      "dump-done.json",
+      "restore-done.json",
+      "start.json",
+      "release.json"
+    ],
+    "nonce_bound": true,
+    "regular_files_one_link_owner_mode_inode_size_hash_guard": true,
+    "arbitrary_commands_endpoints_or_executable_paths_accepted": false,
+    "native_dump_and_restore_inside_PG_cgroup": true,
+    "raw_archive_written_by_PG_native_process_to_shared_file": "Its first write/file-cache charge belongs to the PG cgroup, rather than host stdout redirection.",
+    "restore_excludes_no_owner_and_no_acl": true,
+    "native_file_limit": "Fixed PG shell ulimit -f 65536 (at most64MiB; shell units may enforce32MiB); native pg_dump --file writes preclaimed owner inode, no stdout transport.",
+    "page_cache_scope": "Native dump first writes in PG cgroup; client recovered/encrypted first writes in client cgroup; both one-GiB peaks required. Host never copies raw archive bytes.",
+    "metadata_publication": "Linux glibc renameat2(RENAME_NOREPLACE) publishes completed/fsynced0600 fixed .pending inode atomically once; final inode must remain regular/single-link/owner-bound; no os.replace or transient hardlink."
+  },
+  "strong_state": {
+    "calibrated_tables": 101,
+    "extra_probe_tables": 1,
+    "row_digest_tables": 102,
+    "version_row_included_explicitly": true,
+    "row_digest": "Length-framed UTF8 PostgreSQL canonical row text, sorted under C and fetched via a server-side cursor; no full-table JSON aggregation.",
+    "catalog": "Reviewed public catalog plus explicit full logical metadata for public/storage/extensions/owned_archive_probe, owners/ACL null flag+sorted grant tuples/RLS/policies/functions/config/triggers/indexes/enums/sequences/security/default privileges and cluster role metadata.",
+    "normalization": "Additional logical catalog selects no raw OIDs; visible column order uses row_number over live attnum. Internal FK trigger names are represented by owning constraint name (auto-generated trigger names embed OIDs), while function/type/timing/deferral/enabled predicates remain exact. ACL tuple ordering canonicalized with null-vs-explicit distinct. Unchanged reviewed public catalog retains ordinal_position; this synthetic fixture has no dropped columns. No repair/ignore whitelist.",
+    "snapshot_canary": "Host changes one owned probe marker after export and before dump. Restored target must retain before; source must show after, then only that declared source row is reset to before. Complete final source equality remains mandatory.",
+    "source_target_DB_comments": "Two distinct nonce/role markers intentionally validated independently, not compared as application content."
+  },
+  "claims": {
+    "owned_loopback_only": true,
+    "original_capture_fresh_executed": false,
+    "original_Windows_restore_or_main_executed": false,
+    "production_TLS_validated": false,
+    "genuine_current_c4_schema": false,
+    "production_capture_authority": false,
+    "media_bytes": false,
+    "source_checkpoint": false,
+    "live_provider_calls": 0
+  },
+  "review_basis": {
+    "plan": "outputs/property-network-20261101/backup-native-custom-archive-owned-plan-20261127/OWNED-NATIVE-ARCHIVE-SOURCE-PLAN.json",
+    "plan_sha256": "c6fd822b614da6ab08491e65f1134b02d5f79461d3ef7ecb7aae826f3274c265",
+    "ownership_addendum_sha256": "464ce519b4a95b15b9a5a2fa09a6734b0fb5f8ea40cfc66e7ac4051322f01c18"
+  },
+  "runtime_status": "UNRUN",
+  "safe_result_protocol": {
+    "worker_records": [
+      "PROFILE",
+      "PROOF",
+      "FILES",
+      "CLIENT_KERNEL"
+    ],
+    "exactly_once": true,
+    "unexpected_or_failure_records_refuse": true,
+    "phase_seconds": 480,
+    "host_final_receipt_after_owned_cleanup": true,
+    "client_kernel_after": "Worker reads actual cgroup after all fixture/archive/equality and handoff cleanup; actual client container exit is checked separately."
+  },
+  "hosted_source_recipe": {
+    "workflow": "First unique branch push only; attempt1; public repo; no workflow_dispatch; read-only contents; no app or provider calls.",
+    "source_scope": "All229 inherited git tuples exact; exactly6 new paths; no untracked/symlink/dirty source; recipe commit/tree/hash pinned before and after.",
+    "native_restore": "No --no-owner or --no-acl; pg_restore reads recovered fixed file within PG cgroup, --single-transaction --exit-on-error. No restore repair.",
+    "failure": "No retry/cap/time-limit raise; raw/native stderr remains private and is removed; only bounded safe failure code and typed resource observations may print."
+  },
+  "selected_AST_ABI": {
+    "target": "CPython3.11 native ast.dump(include_attributes=False), including empty list fields and context nodes; no type_params fields exist in3.11.",
+    "source_only_preparation": "Existing installed3.15 parser with empty lists shown and only post3.11 type_params fields excluded; native3.11 computed pins still require actual hosted equality. No runtime compatibility claim.",
+    "superseded_draft_pins": {
+      "ci/backup-query-v4-native/verify-native.py": {
+        "Refused": "6f6d7249f56ce9049ee5dc53ddb31893ab70f6aff598b6f6652b269bc516c324",
+        "require": "785cf92d19d60046ea21bea0979f648567571dbcda326d5da0b17f3718299d07",
+        "capture_sqlstate": "7a22847027715fbd2af2e6901a4313167b6a88ce27c95ddd9ec6608be4844f0b",
+        "rows": "19a67946f43666c7fe9f9b4f2eabaff7d6fb29b734a330ee99e5cf7b4e51cb0b",
+        "seed_trade": "c969e221494a16b406e3a08db5ce48b70e663bcc3e79728046087171074067f8",
+        "seed_storage": "142de829905dafbfe007cb232f28d3190157ecc53736134a6f984cad411e7000"
+      },
+      "ci/backup-current-pressure-native/verify-native.py": {
+        "PressureRefused": "ce37b547dd8dee102e7326a8c4c90eda8531128e3fbff420b493b36d5a50460d",
+        "require": "8b1998d9f4d0ff99e87768ce09eccf3a529e091a8ab5cc4eae2b3386c30662bc",
+        "lengths": "f6f72440a3f5628331cecf2c2017133ed494f477efe2c64045583131f8d138d0",
+        "pad": "45fd4cbe404ccad92cc74edeb4f7a03dbde7fe9de4e59b0f5d876f32b1914f23",
+        "seed_public": "6bbfbeeba3da956a13fa5eab740d349ef3ab7c06283e7ccf89f0f7cc50354504",
+        "seed_inventory": "d8f1a25968c8dd8e55a7fcac8ee866077bf6aed997d1ddbf97629d5599e9f65c",
+        "measure": "d301443319e8d95695032d630cc2e0df7b988f78182f10a74464489e4858fd6a",
+        "record_profile": "e5fbfae0ef90fd248d25f9cc0fcb88a0cf92be074c0a4841d4b0cc1babdb54e5"
+      }
+    },
+    "actual_referenced_nonbuiltin_globals": {
+      "ci/backup-query-v4-native/verify-native.py": [
+        "Refused",
+        "capture_sqlstate",
+        "closing",
+        "connect",
+        "first_sqlstate",
+        "json",
+        "psycopg2",
+        "re",
+        "require",
+        "sql"
+      ],
+      "ci/backup-current-pressure-native/verify-native.py": [
+        "OBSERVED",
+        "PLAN",
+        "PressureRefused",
+        "closing",
+        "json",
+        "lengths",
+        "measure",
+        "pad",
+        "require"
+      ]
+    },
+    "native_globals_provided": [
+      "closing",
+      "sha256",
+      "json",
+      "re",
+      "psycopg2",
+      "sql",
+      "connect",
+      "first_sqlstate",
+      "Refused",
+      "require",
+      "capture_sqlstate",
+      "rows",
+      "seed_trade",
+      "seed_storage"
+    ],
+    "pressure_globals_provided": [
+      "closing",
+      "sha256",
+      "json",
+      "re",
+      "PLAN",
+      "OBSERVED",
+      "PressureRefused",
+      "require",
+      "lengths",
+      "pad",
+      "seed_public",
+      "seed_inventory",
+      "measure",
+      "record_profile"
+    ]
+  },
+  "draft_corrections": [
+    "Deep synthetic read-only original module label permits unchanged OUT.parents[2] initialization without loading any production file.",
+    "write_raw fixed explicit name+bytes ABI.",
+    "Python3.11 AST ABI pins replace incompatible type_params draft hashes; original module bytes exact.",
+    "Atomic no-replace metadata publication closes original partial-read race.",
+    "Ownership addendum retained: native restore omits both --no-owner and --no-acl."
+  ]
+}
