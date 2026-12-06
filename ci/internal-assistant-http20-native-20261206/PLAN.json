@@ -1,0 +1,213 @@
+{
+  "status": "SOURCE_ONLY_PENDING_REVIEW_HTTP20_CORRECTED_UNRUN",
+  "client_date": "2026-12-06",
+  "operations_parent": "00e48607f2784d46a0a4b6d3dd20739f604cee1a",
+  "operations_parent_tree": "950df7e233d1e09de922e29cbcfa8a08cdd2b750",
+  "ref": "codex-ci-internal-assistant-http20-native-20261206",
+  "inherited_paths": 477,
+  "total_paths": 482,
+  "new_paths": 5,
+  "application": {
+    "commit": "5f0a6e27c6282ffb2180968b1b6d504a497f1a14",
+    "tree": "98b9deb4c77288984761421daff1362f59ae4860",
+    "parent": "1f839fffac302672669d6ea5d9c53b34d61797a1",
+    "parent_tree": "8f9bb597c08794aefd37223cab338f9d95e59c7d",
+    "base": "c60f2f824f0d9ad8bc5030834f9e1a6c6b4d22cb",
+    "base_tree": "28b41a67d54298b8a6fa1f2ab795181c42f6fdda",
+    "old_paths": 402,
+    "paths": 408,
+    "files": {
+      "config.py": {
+        "tuple": "100644 blob c8745198ec4ddc86793a9a4dd0931ffe7b0fabae",
+        "bytes": 1946,
+        "sha256": "e6c3b165b3db5836716ef2dec11e5af4bfb076483b7ec74552ffe5a5fc1e4aed",
+        "canonical_LF": true
+      },
+      "main.py": {
+        "tuple": "100644 blob 72444970322c487ecf80cc31404e1ebdcbb37013",
+        "bytes": 10451,
+        "sha256": "819e5992a19a6305937cf6b223e568fbe37644a591ee488089e9d2e5678ee44c",
+        "canonical_LF": true
+      },
+      "routes/internal_assistant.py": {
+        "tuple": "100644 blob 318cc64aa50807cb853ecfb65297a077b65f4a91",
+        "bytes": 5637,
+        "sha256": "b32e4bee2485122113fd35a9c8c68ca34c0a7c056677b223aa1617159d591e5a",
+        "canonical_LF": true
+      },
+      "schemas/internal_assistant_http.py": {
+        "tuple": "100644 blob 0bc5a8cbda0192f9b4708bdd3c0cafac62528340",
+        "bytes": 1672,
+        "sha256": "9bc964e48d1eee6b9c52232526d7863158969ce5c9fb2668354c450debbc570c",
+        "canonical_LF": true
+      },
+      "services/assistant_gateway_transport.py": {
+        "tuple": "100644 blob 4e9e95f03a0011ea348871210752bf579838299c",
+        "bytes": 12846,
+        "sha256": "0387fc3e7456b3818e3eaa8236a1614f0a57279248525a7c4e29857e709450d3",
+        "canonical_LF": true
+      },
+      "services/assistant_read_budget.py": {
+        "tuple": "100644 blob e54f81a2c2f923c9c1488d169b3df024726a8a21",
+        "bytes": 3677,
+        "sha256": "dbfe4865af5c629ded5a7b5a14b9cbd3d4c415bd9e1e01e82f36fc239f473968",
+        "canonical_LF": true
+      },
+      "services/internal_assistant_http.py": {
+        "tuple": "100644 blob 9bf5e65467cf502359cc0ad12a90102937eca4bd",
+        "bytes": 9471,
+        "sha256": "f5947120112f2eebc6f3943bba1353f67a9c5ba0fcf215eedec5e3f97e48ff23",
+        "canonical_LF": true
+      },
+      "services/internal_assistant_orchestrator.py": {
+        "tuple": "100644 blob bc1df63b871eb5c558dfb2b6c1df13b2e023203b",
+        "bytes": 10228,
+        "sha256": "cf47006a3d774d37d7529cbb3c7076760e493829b0ba4426bc045cdc8e779cca",
+        "canonical_LF": true
+      },
+      "tests/test_internal_assistant_http.py": {
+        "tuple": "100644 blob 467d51818403e623991a2b09c65538bcecac8eec",
+        "bytes": 30048,
+        "sha256": "00fe20b628b1897f898bde91b8a411ad379730773072454691fefab6f46b320f",
+        "canonical_LF": true
+      }
+    },
+    "expected_models": 107
+  },
+  "suites": {
+    "http": {
+      "file": "tests/test_internal_assistant_http.py",
+      "classes": {
+        "InternalAssistantHTTPTests": [
+          "test_actual_main_cors_preflight_allows_only_current_origin_and_declared_csrf_header",
+          "test_same_role_cookie_swap_reports_current_identity_and_refuses_old_csrf",
+          "test_actual_bearer_cookie_and_disabled_gate_are_private",
+          "test_actual_missing_invalid_unverified_suspended_and_public_cookie_auth",
+          "test_csrf_is_bound_to_actual_jwt_and_current_role",
+          "test_origin_csrf_extra_fields_and_bounded_invalid_bodies_refuse_privately",
+          "test_actual_gateway_mock_and_scoped_pg_reads_return_no_contact_payload",
+          "test_duplicate_origin_csrf_and_wrong_request_shape_fail_privately",
+          "test_actual_turn_rate_limit_returns_private429_without_model_calls",
+          "test_auth_revoked_during_final_model_step_drops_old_answer_with403"
+        ],
+        "InternalAssistantLoopTests": [
+          "test_public_gateway_profile_refuses_internal_names_and_internal_profile_is_fixed",
+          "test_buyer_tool_catalog_cannot_select_private_listing_tool",
+          "test_unknown_write_parallel_replayed_or_role_arguments_are_refused",
+          "test_final_answer_urls_invented_indices_and_changed_facts_are_refused",
+          "test_expired_or_canceled_budget_cannot_call_model_or_return_late_result",
+          "test_four_serial_model_steps_and_total_context_bound_are_enforced"
+        ],
+        "InternalAssistantBudgetTests": [
+          "test_many_queries_share_absolute_budget_and_ordinary_queries_have_no_budget",
+          "test_canceled_waiter_does_not_release_running_worker_admission",
+          "test_actual_http_deadline_discards_answer_but_keeps_slot_until_worker_exits",
+          "test_disconnected_waiter_requests_stop_without_canceling_executor_future"
+        ]
+      },
+      "methods": [
+        "InternalAssistantHTTPTests.test_actual_main_cors_preflight_allows_only_current_origin_and_declared_csrf_header",
+        "InternalAssistantHTTPTests.test_same_role_cookie_swap_reports_current_identity_and_refuses_old_csrf",
+        "InternalAssistantHTTPTests.test_actual_bearer_cookie_and_disabled_gate_are_private",
+        "InternalAssistantHTTPTests.test_actual_missing_invalid_unverified_suspended_and_public_cookie_auth",
+        "InternalAssistantHTTPTests.test_csrf_is_bound_to_actual_jwt_and_current_role",
+        "InternalAssistantHTTPTests.test_origin_csrf_extra_fields_and_bounded_invalid_bodies_refuse_privately",
+        "InternalAssistantHTTPTests.test_actual_gateway_mock_and_scoped_pg_reads_return_no_contact_payload",
+        "InternalAssistantHTTPTests.test_duplicate_origin_csrf_and_wrong_request_shape_fail_privately",
+        "InternalAssistantHTTPTests.test_actual_turn_rate_limit_returns_private429_without_model_calls",
+        "InternalAssistantHTTPTests.test_auth_revoked_during_final_model_step_drops_old_answer_with403",
+        "InternalAssistantLoopTests.test_public_gateway_profile_refuses_internal_names_and_internal_profile_is_fixed",
+        "InternalAssistantLoopTests.test_buyer_tool_catalog_cannot_select_private_listing_tool",
+        "InternalAssistantLoopTests.test_unknown_write_parallel_replayed_or_role_arguments_are_refused",
+        "InternalAssistantLoopTests.test_final_answer_urls_invented_indices_and_changed_facts_are_refused",
+        "InternalAssistantLoopTests.test_expired_or_canceled_budget_cannot_call_model_or_return_late_result",
+        "InternalAssistantLoopTests.test_four_serial_model_steps_and_total_context_bound_are_enforced",
+        "InternalAssistantBudgetTests.test_many_queries_share_absolute_budget_and_ordinary_queries_have_no_budget",
+        "InternalAssistantBudgetTests.test_canceled_waiter_does_not_release_running_worker_admission",
+        "InternalAssistantBudgetTests.test_actual_http_deadline_discards_answer_but_keeps_slot_until_worker_exits",
+        "InternalAssistantBudgetTests.test_disconnected_waiter_requests_stop_without_canceling_executor_future"
+      ],
+      "count": 20,
+      "sha256": "00fe20b628b1897f898bde91b8a411ad379730773072454691fefab6f46b320f"
+    }
+  },
+  "helper_pins": {
+    "ci/native-inbox/verify.py": "388fcae33bf63234df9739ac7405c1a2d49b4914af2a32d56e9023fdb7ed144e",
+    "ci/social-groups-browser/serve_social_groups_fixture.py": "e0c5f0971c7c13ed47063907f01fa6ef01590b00fa2855eb1ecb16a38b99463e",
+    "ci/social-groups-native/catalog.py": "5869dcbd30dc659a649fc6c2bbbe2de1337904ef11e4b91d6ad1992ef7ea9c2f",
+    "ci/social-groups-native/records.py": "bffdf8900f286079807ba43e8db5c09160caaf139b1e934449b90e577c1cb5cf",
+    "ci/assignment-notifications-native/verify.py": "3241db2946da0f331fe1b8beb3f256ba8e1911a50384166a7a9f59ee00c1519e",
+    "ci/assignment-notifications-native/PLAN.json": "4a5bc624072da4c10661a48c420a2696f25cf24f877aa67ca3f84822b1117a6e",
+    "ci/public-assistant-http-native/verify.py": "0ae8aaffda6da60e24fba609ffdf595cce9658905fb646d3728ffc864eecb6d0"
+  },
+  "runtime": {
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+    "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "pydantic": "2.8.0",
+    "client_memory_MiB": 1536,
+    "client_pids": 192,
+    "client_tmpfs_MiB": 128,
+    "postgres_memory_MiB": 768,
+    "postgres_pids": 96,
+    "postgres_tmpfs_MiB": 384,
+    "phase_seconds": 180,
+    "workflow_minutes": 40,
+    "all_clients_readonly_capdrop_all": true,
+    "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+    "httpx": "0.27.0"
+  },
+  "database": {
+    "name": "ildr_platform_test_20261025",
+    "host": "127.0.0.1",
+    "port": 55449,
+    "marker": "ildr-internal-assistant-http20-ci:<nonce>",
+    "class_schema": "internal_http_test_<uuidhex>",
+    "fixture_classes": 3,
+    "model_created_only": true,
+    "genuine99_or108_migration_claim": false
+  },
+  "execution": "Only20 current corrected internalHTTP/router+actualJWT/ownedPG/MockTransport definitions; no Gateway12 rerun. One fresh marked DB with three owned107-model fixture schemas; main/lifespan absent. Actual auth and bounded inprocess TestClient dispatch including3CORS preflights, heldworker leases and actual PG preserved.",
+  "preservation": "All477 parent files immutable. Before/after empty public/catalog/sequences/security/roles/namespaces/postmaster exact; fixture schemas fully removed; both executor leases returned and test executor joined; host stopped nonOOM native, markedDBdrop/absence, unchanged nonOOMPG, owned containers/image/scratch cleanup.",
+  "guards": "Seven exact accepted helper pins and unchanged provider/loopbackPG/socket guards; actual bounded async MockTransport calls allowed and counted, real providers/external sockets zero. No provider keys or inherited runtime secrets.",
+  "limits": [
+    "All20 current child functional tests UNRUN; no actual runtime by author.",
+    "Prior Gateway12 passed counts on exact unchanged core are preserved and not replayed; no unchanged32/633/ENES/accepted20read-service rerun.",
+    "Model-created107 only, not genuine108migration/currentDBrecovery/main/lifespan/browser/liveprovider.",
+    "Original runtime/helper pins/resource limits and cleanup predicates unchanged; Root owns one-shot firstpush/execution."
+  ],
+  "scope": {
+    "actual_suite": "20 corrected internalHTTP/ASGI+actual auth/PG+MockTransport only; priorGateway12 not replayed",
+    "models": "model-created107, three random schemas in fresh marked DB",
+    "no_claims": [
+      "main import/startup/lifespan",
+      "real HTTP server",
+      "real model/provider",
+      "genuine108 migration",
+      "frontend/browser",
+      "production activation"
+    ]
+  },
+  "mode": "http20",
+  "total_cases": 20,
+  "prior_gateway12_credit": {
+    "run": 47707716141,
+    "attempt": 1,
+    "job": 146265981845,
+    "source": "1f839fffac302672669d6ea5d9c53b34d61797a1",
+    "counts": {
+      "expected": 12,
+      "run": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "shared_gateway_sha256": "0387fc3e7456b3818e3eaa8236a1614f0a57279248525a7c4e29857e709450d3",
+    "not_replayed": true,
+    "qualification": "Only prior12passed count credit, not full failed32 acceptance."
+  }
+}
