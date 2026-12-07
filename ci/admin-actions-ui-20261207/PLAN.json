@@ -1,0 +1,141 @@
+{
+  "status": "SOURCE_ONLY_FOCUSED_ACTION_UI28_TYPE_BUILD_COMPILED_ENES_ALL_UNRUN",
+  "parent": "c12732698d712c31f3a735c9173ad493629681ea",
+  "parent_tree": "8c8dae0695dbc80c9da6a42e1ad5a82d4127aba5",
+  "inherited_paths": 488,
+  "new_paths": [
+    ".github/workflows/admin-actions-ui-20261207.yml",
+    "ci/admin-actions-ui-20261207/PLAN.json",
+    "ci/admin-actions-ui-20261207/verify-source.py",
+    "ci/admin-actions-ui-20261207/source-manifest.json",
+    "ci/admin-actions-ui-20261207/run-hosted.sh",
+    "ci/admin-actions-ui-20261207/result.py",
+    "ci/admin-actions-ui-20261207/serve-fixture.mjs",
+    "ci/admin-actions-ui-20261207/run-browser.mjs",
+    "ci/admin-actions-ui-20261207/prepare-browser.py"
+  ],
+  "current_paths": 497,
+  "ref": "codex-ci-admin-actions-ui-20261207",
+  "frontend": {
+    "commit": "adbe29b22f0073973b6c0762344d059129e6ced3",
+    "tree": "410fc09bc7f18ae58430bc1ed508f2248666387c",
+    "parent": "7998251d07ff72f31e982aa123492135503f5699",
+    "paths": 665
+  },
+  "source_manifest_sha256": "c686fb2a4051b6b00ae15ff184a252925f3bbbb0e7d603161baa47cce7c67d87",
+  "test_definitions": [
+    "finite core intent normalizes money and refuses authority, media, unbounded or malformed facts",
+    "receipt decoder accepts finite saved outcomes and rejects success claims, foreign data and missing effects",
+    "preview intent and issued binding comparisons include target, every fact, effect and expiry",
+    "typed transport sends only fixed paths, actual-session CSRF and issued confirmation without replay",
+    "transport refuses non-Admin, oversized body and wrong confirmation before any synthetic fetch",
+    "transport erases private malformed access errors and enforces response bounds and no-store",
+    "buyer, owner and realtor controllers cannot gain write or recovery requests",
+    "fresh actual same-role account mismatch refuses preview before sending private intent",
+    "direct actions use current Admin authorization independently of read-chat model availability",
+    "private draft and archive previews use their finite contract without publishing or implicit execution",
+    "preview never executes automatically and exact explicit confirmation dispatches once",
+    "held preview cannot change intent or mint another UUID, and wrong-target response remains unconfirmed",
+    "lost execute outcome recovers pending with the same durable key and requires a new human confirmation",
+    "postcommit uncertain response is recovered as executed without another write",
+    "final actual account or token change clears private preview/result and retains only recovery reference",
+    "hide and late execute callback keep an unknown reference, never restore private results or repeat writes",
+    "navigation retirement refuses save/status until an explicit mount and scope change clears old recovery identity",
+    "actor or workspace replacement during a held confirmation cannot receive the old action result",
+    "visibility, focus and pageshow clear ready proposals synchronously without automatic network recovery",
+    "duplicate held status checks do not create concurrent recovery or blindly resend execute",
+    "source wiring keeps independent default-false Admin gate and escaped structured display",
+    "pending status after an uncertain execution never permits discard or a fresh request UUID",
+    "same-actor remount and reload retain unresolved execution until an authoritative terminal status",
+    "manual pending recovery is conservative, while an unverified mistyped lookup does not poison durable continuity",
+    "unavailable, malformed or failed continuity storage refuses network writes instead of falling back",
+    "continuity stores only exact opaque actor/request/phase metadata, refuses conflicts and cannot downgrade execution",
+    "only a fresh never-executed preview can be discarded; a phase raised by another view prevents it",
+    "an explicit discard of an uncertain preview-only reference does not wait forever for a nonexistent journal"
+  ],
+  "cases": 28,
+  "vite_builds": {
+    "off": "VITE_INTERNAL_ASSISTANT_ENABLED=true, action flag absent",
+    "on": "VITE_INTERNAL_ASSISTANT_ENABLED=true and VITE_INTERNAL_ASSISTANT_ACTIONS_ENABLED=true"
+  },
+  "node_recipe": {
+    "image": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "memory_and_swap_GiB": 8,
+    "pids": 256,
+    "cpus": 2,
+    "tmpfs_MiB": 128,
+    "install_seconds": 500,
+    "tests_seconds": 240,
+    "types_and_each_Vite_seconds": 360,
+    "install_network_only": "bridge; exact existing npm ci --ignore-scripts locked manifest",
+    "runtime_network": "none; env-i no inherited credentials",
+    "no_new_dependency": true
+  },
+  "browser_recipe": {
+    "image": "mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0",
+    "playwright_core": "1.64.1 exact accepted tar SHA512",
+    "browser_memory_and_swap_GiB": 2,
+    "fixture_memory_and_swap_MiB": 192,
+    "pids_each": 256,
+    "cpus_each": 2,
+    "browser_seconds": 420,
+    "network": "container:owned fixture, whose namespace has network none; fixed loopback ports8918/4175/4176",
+    "all_external": "Abort before dispatch; only exact existing GSI GET and source-backed Google Fonts stylesheet GET may count as known. Unknown requests and all external writes fail."
+  },
+  "browser_journeys": [
+    "actions_gate_off",
+    "non_admin",
+    "preview_execute",
+    "draft_archive",
+    "uncertain_reload_pending",
+    "late_close",
+    "late_workspace",
+    "late_identity",
+    "late_logout"
+  ],
+  "locales": [
+    "en",
+    "es"
+  ],
+  "journeys": 18,
+  "geometries": 4,
+  "synthetic_boundaries": [
+    "Owned fixture only: no real Python backend/JWT/DB/model/provider/server permission proof",
+    "Synthetic journal map persists across browser reload to test opaque UI recovery; pending after held earlier execute does not authorize fresh UUID",
+    "Ignored abort only on owned execute fetch checks actual late callback retirement after close/workspace/logout",
+    "Actual page reload, App workspace props/key, actual logout-before-await and current session identity refusal; no private React internals/controller injection",
+    "Only version/requestUUID/phase sentinel may remain in storage; no property facts, preview or token",
+    "Escaped server preview and exact typed confirmation, no implicit execute; actual draft/private and soft archive UI receipts",
+    "Every context closed; strict typed final counters/result plus fixture process receipt and owned cleanup required"
+  ],
+  "source_preservation": "All488 parent ops tuples exact; full665 frontend manifest/bytes admitted before copy, after install/tests/TSC/every Vite/browser and final host. New unique first-created ref/nonce/labels/scratch only.",
+  "prior_credits": [
+    {
+      "run": 47715645095,
+      "ops": "83f214c8ad6f905358d5ca28f42114844709894f",
+      "scope": "Accepted owned loopback/browser isolation/resource/known static GET abort/cleanup recipe, read-only assistant journeys not replayed."
+    },
+    {
+      "run": 47712248272,
+      "scope": "Historical accepted16/TSC/build phases on different source; overall old browser run failed and stays failed. These phases must run fresh for changed adbe source."
+    },
+    {
+      "run": 47727067488,
+      "scope": "Actual backend33+journal109 independent proof, not rerun or claimed by this UI lane."
+    }
+  ],
+  "no_replay": [
+    "old21 assignment",
+    "old16 read-controller tests or read-only browser journeys",
+    "backend33 or new2",
+    "633 platform suite",
+    "Next/landing build"
+  ],
+  "backend_status_expiry": "Separate3ff source/new2 and acceptance; UI mock is not proof of service expiry or current production109.",
+  "gates": "No actual default flag activation, model/provider/no-new-spend binding, settings/roles/data/schema/deployment change. Runtime build flags apply only archived synthetic test copy.",
+  "limits": [
+    "Source-only definitions. All Node28/TSC/Vite/compiled browser/Docker/Bash/network source admission and cleanup actual acceptance UNRUN.",
+    "Sentinel is a qualified client continuity aid, not an atomic cross-device lock; no stronger server claim.",
+    "Root and independent peer review first. Root alone may first-push source/one-shot ops and observe actual attempt1."
+  ]
+}
