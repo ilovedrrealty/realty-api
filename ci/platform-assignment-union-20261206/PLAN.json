@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "scope": "focused current prepared account assignment and history union source verification only",
+  "parent": "dc22e27398f3c9303c2131aabae2168bdfab9161",
+  "parent_tree": "1ef10c8b86c3724a10315818a9567398e2feca99",
+  "preserved_parent_paths": 505,
+  "new_paths": [
+    ".github/workflows/platform-assignment-union-20261206.yml",
+    "ci/platform-assignment-union-20261206/PLAN.json",
+    "ci/platform-assignment-union-20261206/prepare-browser.py",
+    "ci/platform-assignment-union-20261206/result.py",
+    "ci/platform-assignment-union-20261206/run-browser.mjs",
+    "ci/platform-assignment-union-20261206/run-hosted.sh",
+    "ci/platform-assignment-union-20261206/serve-fixture.mjs",
+    "ci/platform-assignment-union-20261206/source-manifest.json",
+    "ci/platform-assignment-union-20261206/verify-source.py"
+  ],
+  "final_paths": 514,
+  "frontend": {
+    "repository": "ilovedrrealty/iLoveDRRealty",
+    "commit": "e457d0bf5aba1379bad89a73f3e202515de8909e",
+    "tree": "730b765cbcd893a63cfd52710c37a0170fb7d7ee",
+    "paths": 659,
+    "parents": [
+      "acff6a6ac989a9f411aa4b86c6daceb2a20b3d31",
+      "a00441dcacf65f7449e5ab0e5b0cd3f1e4ed1bca"
+    ],
+    "published_base": "5bf9d62b55aaffee7c1efb90b4fe3c8e952cbad1"
+  },
+  "source_manifest_sha256": "0388d364ec87ac8c4dc947d709f4d4effd81fa67e8991097985dc2fd448a29d2",
+  "tests": {
+    "leaf": "tests/assignment-history.test.cjs",
+    "definitions": 21,
+    "strict_tap": true,
+    "standalone_dashboard_tsc": true,
+    "vite_builds": 1,
+    "unrelated_suite_replay": false
+  },
+  "compiled_ui": {
+    "locales": [
+      "en",
+      "es"
+    ],
+    "journeys_per_locale": [
+      "readback",
+      "initial_failure",
+      "saved_failure",
+      "uncertain",
+      "held_logout"
+    ],
+    "journeys": 10,
+    "assignment_region_viewports": [
+      320,
+      390
+    ],
+    "geometries": 4,
+    "closed_contexts": 10,
+    "held_postwrite_GET_ignores_abort": true,
+    "actual_App_logout_held_before_response": true,
+    "late_Axios_PUT_callback_claimed": false,
+    "synthetic_http_only": true,
+    "real_user_mutations": 0,
+    "backend_auth_or_email_proof": false,
+    "parent_list_field_dom_proof": false,
+    "scope": "Future AssignmentPanel only; current role, initial recovery, metadata history/signup lazy routes, confirmed GET-only recovery, same frozen UUID/body replay, retired held-postwrite-GET logout. No React internals or app source substitutions.",
+    "logout_activation": "Programmatic native click of existing sidebar Logout DOM button under mobile detail overlay; real App handler, not React internals, and not physical hit-target/accessibility proof."
+  },
+  "isolation": {
+    "node_image": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "browser_image": "mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0",
+    "playwright_core": "1.64.1",
+    "npm_ci_ignore_scripts": true,
+    "node_memory_and_swap_bytes": 8589934592,
+    "browser_memory_and_swap_bytes": 2147483648,
+    "fixture_memory_and_swap_bytes": 201326592,
+    "cpus": 2,
+    "pids": 256,
+    "read_only_root": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "no_new_privileges": true,
+    "runtime_network": "none; browser shares only owned fixture namespace",
+    "install_only_network": "bridge to pinned existing registry",
+    "browser_stage_seconds": 60,
+    "browser_total_seconds": 420,
+    "workflow_minutes": 40,
+    "source_preservation_checks": true,
+    "owned_nonce_container_and_scratch_cleanup": true
+  },
+  "authorization": {
+    "root_only_first_push_and_run": true,
+    "unique_one_shot_ref": "codex-ci-platform-assignment-union-20261206",
+    "production_mutations": false,
+    "real_accounts_or_leads": false,
+    "database_or_provider_calls": false,
+    "credential_or_secret_reads": false,
+    "new_services_or_installs_on_owner_machine": false,
+    "publication": false
+  },
+  "actual": {
+    "functional_runtime": "UNRUN",
+    "node_syntax": "UNRUN",
+    "bash_syntax": "UNRUN",
+    "typescript": "UNRUN",
+    "vite": "UNRUN",
+    "browser": "UNRUN",
+    "source_only_python_ast_and_json": "UNRUN"
+  },
+  "correction": {
+    "reviewed_controls_parent": "dc22e27398f3c9303c2131aabae2168bdfab9161",
+    "exact_stylesheet_GET_abort": true,
+    "finite_final_counters_and_fixture_ledger": true,
+    "unknown_external_fatal": true,
+    "unchanged_legacy10_and_assistant16_not_replayed": true
+  },
+  "package_pins": {
+    "package-lock.json": "8df3c4c580c65694bc727488fc0ec02d88ab1577e5fa16c509f4897b58e60f33",
+    "apps/dashboard/package.json": "4f4587eb432013b20c771d3a045fb04b67d146794c47c007e805299d2c562a43",
+    "apps/landing/package.json": "45893e6dfebaad4d2e73f7e7d6b26f176883bc1ba8c8dc025f188cc1b4d12344"
+  },
+  "expected_fixture_ledger": {
+    "reads": 36,
+    "writes": 8,
+    "write_attempts": 10,
+    "replays": 2,
+    "failures": 4,
+    "uncertain_responses": 2,
+    "releases": 2,
+    "logout_calls": 2,
+    "logout_releases": 2,
+    "history_reads": 4,
+    "signup_reads": 2,
+    "controls": 24,
+    "malformed": 0,
+    "refused": 0,
+    "held": false,
+    "logout_held": false
+  }
+}
