@@ -1,0 +1,53 @@
+name: Isolated confirmed Admin actions33 and private journal migration109
+on:
+  push:
+    branches: [codex-ci-internal-assistant-actions-native-20261207]
+permissions:
+  contents: read
+concurrency:
+  group: internal-assistant-actions-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  focused:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' && github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false && github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 &&
+      github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Read exact reviewed operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: assistant-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact reviewed Admin action source and controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 19e3a63a4392bc53558bf7a7067218b1291e0cd1
+          path: assistant-app
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Read unchanged dependency baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 01695530df670a94ac28f8b3bf36cc34b5b7a942
+          path: assistant-dependencies
+          persist-credentials: false
+      - name: Read pinned accepted Python recipe
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c193a925ba57ea2d67ea48c44e5262817885c8a2
+          path: assistant-recipe
+          persist-credentials: false
+      - name: Run exact33 new cases and actual journal compatibility phase
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/assistant-ops/ci/internal-assistant-actions-native-20261207/run-hosted.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/assistant-ops" \
+            "$GITHUB_WORKSPACE/assistant-app" "$GITHUB_WORKSPACE/assistant-dependencies" "$GITHUB_WORKSPACE/assistant-recipe"

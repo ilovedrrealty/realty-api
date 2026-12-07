@@ -1,0 +1,250 @@
+{
+  "client_date": "2026-12-06",
+  "helper_pins": {
+    "ci/native-inbox/verify.py": "388fcae33bf63234df9739ac7405c1a2d49b4914af2a32d56e9023fdb7ed144e",
+    "ci/social-groups-browser/serve_social_groups_fixture.py": "e0c5f0971c7c13ed47063907f01fa6ef01590b00fa2855eb1ecb16a38b99463e",
+    "ci/social-groups-native/catalog.py": "5869dcbd30dc659a649fc6c2bbbe2de1337904ef11e4b91d6ad1992ef7ea9c2f",
+    "ci/social-groups-native/records.py": "bffdf8900f286079807ba43e8db5c09160caaf139b1e934449b90e577c1cb5cf",
+    "ci/assignment-notifications-native/verify.py": "3241db2946da0f331fe1b8beb3f256ba8e1911a50384166a7a9f59ee00c1519e",
+    "ci/assignment-notifications-native/PLAN.json": "4a5bc624072da4c10661a48c420a2696f25cf24f877aa67ca3f84822b1117a6e",
+    "ci/public-assistant-http-native/verify.py": "0ae8aaffda6da60e24fba609ffdf595cce9658905fb646d3728ffc864eecb6d0"
+  },
+  "runtime": {
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+    "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "pydantic": "2.8.0",
+    "client_memory_MiB": 1536,
+    "client_pids": 192,
+    "client_tmpfs_MiB": 128,
+    "postgres_memory_MiB": 768,
+    "postgres_pids": 96,
+    "postgres_tmpfs_MiB": 384,
+    "phase_seconds": 180,
+    "workflow_minutes": 40,
+    "all_clients_readonly_capdrop_all": true,
+    "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+    "httpx": "0.27.0"
+  },
+  "status": "SOURCE_ONLY_PENDING_REVIEW_ALL_ACTIONS33_AND_MIGRATION109_UNRUN",
+  "operations_parent": "823cbb45d598bc601d1fe5165292fa2640cc79d7",
+  "operations_parent_tree": "19ffde0c874187305eb7cee1e42d723c34aa746d",
+  "ref": "codex-ci-internal-assistant-actions-native-20261207",
+  "inherited_paths": 482,
+  "total_paths": 488,
+  "new_paths": 6,
+  "modes": [
+    "actions33",
+    "migration109"
+  ],
+  "total_cases": 33,
+  "application": {
+    "commit": "19e3a63a4392bc53558bf7a7067218b1291e0cd1",
+    "tree": "faa51c250d43bcd83672d7830b3899af5c4b1c99",
+    "parent": "3bf466ea1ddea11914f01f669d53b36c2261ba18",
+    "parent_tree": "33d36030b76ce87c178709e548ab6d721b8c63e7",
+    "base": "5f0a6e27c6282ffb2180968b1b6d504a497f1a14",
+    "base_tree": "98b9deb4c77288984761421daff1362f59ae4860",
+    "old_paths": 408,
+    "paths": 416,
+    "expected_models": 108,
+    "files": {
+      "alembic/versions/f8b2d4e6a109_private_internal_assistant_actions.py": {
+        "tuple": "100644 blob cc880fad955566fc6ea86f69bbf3310cf9474f43",
+        "bytes": 4520,
+        "sha256": "c78182d532f2b50267409867c19c3e6723be04ddb81c74800f1ccbfd8e1400c0"
+      },
+      "config.py": {
+        "tuple": "100644 blob 091e04ce1f35f6afff575c59b2853df5a394046c",
+        "bytes": 1999,
+        "sha256": "95d21996a7d3240757bef817e0c3973f21bdcc4ee253afa003b7266b407ff7b6"
+      },
+      "docs/internal-assistant-actions.md": {
+        "tuple": "100644 blob 394bd4e69bb3f4071c99310e3f33cd27f45bb92b",
+        "bytes": 6377,
+        "sha256": "eb9d538392018c921789374d8cfb5cec3e13aa73eb9e35c0dbf0ba4546c20536"
+      },
+      "models/__init__.py": {
+        "tuple": "100644 blob 138da497ce004bb6b2d4d3a98b798e417438aa61",
+        "bytes": 3467,
+        "sha256": "bab1f7f8638c6f0c3cf42b289a0792de5cc077c7887390b47b86c1b478d93a43"
+      },
+      "models/internal_assistant_action.py": {
+        "tuple": "100644 blob 97d061d74901d5aa50dc288484d3818abbd466c8",
+        "bytes": 1378,
+        "sha256": "ddfcccf55b6e40aed49f664e4ef21de8e34cff2fca5e50925be7abf058bc708d"
+      },
+      "routes/internal_assistant.py": {
+        "tuple": "100644 blob e0f826feedb21d40c6d0646a7433dc50d5c55adf",
+        "bytes": 6631,
+        "sha256": "b9bce37ff36a28710c56d0eef2f5496dd012299ac5b516fde65925f3a1b2676d"
+      },
+      "routes/listings.py": {
+        "tuple": "100644 blob 11684b3ad1db693a787cf0c5128ddd6442ff9593",
+        "bytes": 30444,
+        "sha256": "c86f6a8f97a5057ef18f4997799bdbcd6447be3844d9585d5fbb912c57b5f225"
+      },
+      "schemas/internal_assistant_actions.py": {
+        "tuple": "100644 blob 3facb3a8b423c64f3aa245e02c4c63257dc8f423",
+        "bytes": 3655,
+        "sha256": "dd10335d78b3afb0e041016a29cfdc00628d13f4a48ce17d084c8e7bebf997a8"
+      },
+      "services/internal_assistant_actions.py": {
+        "tuple": "100644 blob 2f6d74ce98b894ed860995a6e7c406eaed322da5",
+        "bytes": 15733,
+        "sha256": "abf1abf0922acfe31ad21d9e6459b5dcd892c73147572e664e2d6cc189789ee2"
+      },
+      "services/internal_assistant_http.py": {
+        "tuple": "100644 blob 4d117118db587f5dc75cb120f529c672fa5915de",
+        "bytes": 9868,
+        "sha256": "b22a456a5209bfaeadca96c146f7946e4f138ccae78c0697c39773af65ae5b7b"
+      },
+      "services/listing_writes.py": {
+        "tuple": "100644 blob c07e2a2a8581b90e3cd9d38ab96513c916a92fe6",
+        "bytes": 2077,
+        "sha256": "4b6d25cfbf4f6186fbc45fc534957ed62f8c458d29771a6dfb0c7fe14ea58b88"
+      },
+      "tests/test_internal_assistant_action_controls.py": {
+        "tuple": "100644 blob e3042060edf19af5865b485870031aa605627740",
+        "bytes": 23671,
+        "sha256": "e36b8ce77d9e6f8a6b3dbc1a5921ca6545e749776027a40256974c7446c1c4b8"
+      },
+      "tests/test_internal_assistant_actions.py": {
+        "tuple": "100644 blob e475bc027ac4089d3c20856eda9d341d799f7a4b",
+        "bytes": 21840,
+        "sha256": "af02fac254c9952c7b95e11cf25badf03771454fa0bece35022db68ac8081e0a"
+      }
+    }
+  },
+  "manifest_sha256": "cb655ddec533fd3b22131371ced7b78ecc1db66602cf687d5cf372d5a88b482d",
+  "suites": {
+    "actions": {
+      "file": "tests/test_internal_assistant_actions.py",
+      "classes": {
+        "InternalAssistantActionTests": [
+          "test_preview_durable_without_domain_mutation",
+          "test_confirm_edit_atomic_history_and_retained_retry",
+          "test_concurrent_same_request_executes_once",
+          "test_uncertain_response_after_commit_recovers_without_reexecution",
+          "test_changed_target_refused_and_journal_retained",
+          "test_view_counter_does_not_change_business_preview",
+          "test_expired_confirmation_retains_no_write_outcome",
+          "test_preview_request_payload_mismatch_refused",
+          "test_foreign_session_cannot_execute_retained_preview",
+          "test_reauthentication_keeps_actor_request_deduplication_and_status",
+          "test_non_admin_roles_do_not_gain_action_capability",
+          "test_current_role_demotion_refuses_confirmation",
+          "test_confirmation_and_csrf_are_independent_required_gates",
+          "test_draft_create_is_private_and_retry_does_not_duplicate",
+          "test_delete_contract_soft_archives_and_preserves_identity",
+          "test_canceled_after_staging_rolls_back_domain_and_history",
+          "test_terminal_journal_payload_and_outcome_cannot_be_modified",
+          "test_new_journal_rls_and_public_roles_have_no_grants",
+          "test_disabled_gate_prevents_preview_or_write",
+          "test_actual_http_origin_csrf_confirm_and_private_result",
+          "test_new_http_wrong_methods_remain_private_without_execution"
+        ],
+        "ActionInputTests": [
+          "test_no_settings_media_role_or_status_fields_smuggled_into_property_patch",
+          "test_execute_rejects_integer_confirmation_and_extra_payload",
+          "test_archive_rejects_overrides_and_draft_rejects_existing_target"
+        ]
+      },
+      "methods": [
+        "InternalAssistantActionTests.test_preview_durable_without_domain_mutation",
+        "InternalAssistantActionTests.test_confirm_edit_atomic_history_and_retained_retry",
+        "InternalAssistantActionTests.test_concurrent_same_request_executes_once",
+        "InternalAssistantActionTests.test_uncertain_response_after_commit_recovers_without_reexecution",
+        "InternalAssistantActionTests.test_changed_target_refused_and_journal_retained",
+        "InternalAssistantActionTests.test_view_counter_does_not_change_business_preview",
+        "InternalAssistantActionTests.test_expired_confirmation_retains_no_write_outcome",
+        "InternalAssistantActionTests.test_preview_request_payload_mismatch_refused",
+        "InternalAssistantActionTests.test_foreign_session_cannot_execute_retained_preview",
+        "InternalAssistantActionTests.test_reauthentication_keeps_actor_request_deduplication_and_status",
+        "InternalAssistantActionTests.test_non_admin_roles_do_not_gain_action_capability",
+        "InternalAssistantActionTests.test_current_role_demotion_refuses_confirmation",
+        "InternalAssistantActionTests.test_confirmation_and_csrf_are_independent_required_gates",
+        "InternalAssistantActionTests.test_draft_create_is_private_and_retry_does_not_duplicate",
+        "InternalAssistantActionTests.test_delete_contract_soft_archives_and_preserves_identity",
+        "InternalAssistantActionTests.test_canceled_after_staging_rolls_back_domain_and_history",
+        "InternalAssistantActionTests.test_terminal_journal_payload_and_outcome_cannot_be_modified",
+        "InternalAssistantActionTests.test_new_journal_rls_and_public_roles_have_no_grants",
+        "InternalAssistantActionTests.test_disabled_gate_prevents_preview_or_write",
+        "InternalAssistantActionTests.test_actual_http_origin_csrf_confirm_and_private_result",
+        "InternalAssistantActionTests.test_new_http_wrong_methods_remain_private_without_execution",
+        "ActionInputTests.test_no_settings_media_role_or_status_fields_smuggled_into_property_patch",
+        "ActionInputTests.test_execute_rejects_integer_confirmation_and_extra_payload",
+        "ActionInputTests.test_archive_rejects_overrides_and_draft_rejects_existing_target"
+      ],
+      "count": 24,
+      "sha256": "af02fac254c9952c7b95e11cf25badf03771454fa0bece35022db68ac8081e0a"
+    },
+    "controls": {
+      "file": "tests/test_internal_assistant_action_controls.py",
+      "classes": {
+        "InternalAssistantActionControlTests": [
+          "test_associated_review_and_pending_edit_staleness_refuse_issued_preview",
+          "test_actual_database_expiry_after_held_target_lock_prevents_write",
+          "test_other_current_admin_cannot_access_or_execute_another_actor_request",
+          "test_suspend_or_unverify_current_actor_refuses_retained_confirmation",
+          "test_new_action_http_body_failures_are_private_and_do_not_submit_workers",
+          "test_canceled_action_worker_keeps_lease_until_actual_exit_and_rolls_back",
+          "test_normal_create_role_and_moderation_contract_is_preserved",
+          "test_normal_active_owner_edit_stays_pending_without_live_write_or_image",
+          "test_normal_admin_edit_and_soft_archive_keep_shared_stage_side_effects"
+        ]
+      },
+      "methods": [
+        "InternalAssistantActionControlTests.test_associated_review_and_pending_edit_staleness_refuse_issued_preview",
+        "InternalAssistantActionControlTests.test_actual_database_expiry_after_held_target_lock_prevents_write",
+        "InternalAssistantActionControlTests.test_other_current_admin_cannot_access_or_execute_another_actor_request",
+        "InternalAssistantActionControlTests.test_suspend_or_unverify_current_actor_refuses_retained_confirmation",
+        "InternalAssistantActionControlTests.test_new_action_http_body_failures_are_private_and_do_not_submit_workers",
+        "InternalAssistantActionControlTests.test_canceled_action_worker_keeps_lease_until_actual_exit_and_rolls_back",
+        "InternalAssistantActionControlTests.test_normal_create_role_and_moderation_contract_is_preserved",
+        "InternalAssistantActionControlTests.test_normal_active_owner_edit_stays_pending_without_live_write_or_image",
+        "InternalAssistantActionControlTests.test_normal_admin_edit_and_soft_archive_keep_shared_stage_side_effects"
+      ],
+      "count": 9,
+      "sha256": "e36b8ce77d9e6f8a6b3dbc1a5921ca6545e749776027a40256974c7446c1c4b8"
+    }
+  },
+  "database": {
+    "name": "ildr_platform_test_20261025",
+    "host": "127.0.0.1",
+    "port": 55449,
+    "marker": "ildr-internal-actions-ci:<mode>:<nonce>",
+    "class_schema": "internal_actions_test_<uuidhex>",
+    "test_fixture_schemas": 2,
+    "prior108": "107 current model tables excluding Journal plus real Alembic version stamped f7; model-created prior baseline, not genuine historical migrations",
+    "migration_target": "f8b2d4e6a109",
+    "migration_prior": "f7a9c3e2d114"
+  },
+  "execution": "Only current24+9 new definitions once plus independent actual Alembic f8 108-to109 compatibility. No old633/read20/Gateway12/HTTP20 replay. Two fresh marked DBs, same fixed disposable name, serial create/drop/absence. Six empty owned FastAPI fixture lifespans may execute; main/custom startup/lifespan/provider/model absent. Ordinary listing compatibility is three meaningful new tests within9, not extra duplicated suite.",
+  "scope": {
+    "cases": 33,
+    "ordinary_route_cases": 3,
+    "migration": "actual Alembic stampf7 -> upgradef8 -> empty downgradef7 -> reupgradef8; real109-table catalog and private policy/trigger checks; synthetic journal transaction rolls back",
+    "no_claims": [
+      "genuine historical99to108 replay",
+      "current Supabase recovery or migration",
+      "main/startup/lifespan",
+      "real model/provider",
+      "real accounts or property operations",
+      "activation/deployment",
+      "natural-language confirmation UI"
+    ]
+  },
+  "guards": "Seven inherited exact helper pins, same provider/loopback connection guards (AST equality), network-none PG namespace and readonly client, no inherited secrets; stdout only finite typed inventory/case counts/migration/result/failure reasons. Both original worker lease permits returned and executor joined.",
+  "preservation": "All482 ops inherited tuples unchanged; complete416 app manifest and 13 changed paths exact. Unit schemas removed; pretest empty public/catalog/rows/sequences/security/namespaces/server start equal. Migration checks all old108 rows/columns/constraints/indexes/RLS/ACL/policies/triggers and security subsets preserved, empty downgrade fully restored, reupgrade definition equality; synthetic journal transaction rolled back. Each marked DB removed/absence confirmed; stopped nonOOM clients, unchanged nonOOMPG, marker-owned containers/image/scratch absent.",
+  "limits": [
+    "All33 tests and native migration/Bash/Docker/PG actual execution UNRUN. Only source AST and pure result-parser controls may be checked by author.",
+    "Model-created prior108 is explicit. Earlier accepted genuine108 proof is credit only, not replay or current production recovery.",
+    "Same 180-second per native phase /1536MiB client/768MiB PG/192+96PIDs/2+1CPU/128+384tmpfs/40min workflow caps. Two finite modes, no resource cap raise.",
+    "Parent owns complete application review, first push and one-shot hosted launch. DefaultOFF flags and production source/schema remain unchanged."
+  ]
+}
