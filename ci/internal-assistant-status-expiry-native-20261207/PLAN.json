@@ -1,0 +1,122 @@
+{
+  "client_date": "2026-12-05",
+  "helper_pins": {
+    "ci/native-inbox/verify.py": "388fcae33bf63234df9739ac7405c1a2d49b4914af2a32d56e9023fdb7ed144e",
+    "ci/social-groups-browser/serve_social_groups_fixture.py": "e0c5f0971c7c13ed47063907f01fa6ef01590b00fa2855eb1ecb16a38b99463e",
+    "ci/social-groups-native/catalog.py": "5869dcbd30dc659a649fc6c2bbbe2de1337904ef11e4b91d6ad1992ef7ea9c2f",
+    "ci/social-groups-native/records.py": "bffdf8900f286079807ba43e8db5c09160caaf139b1e934449b90e577c1cb5cf",
+    "ci/assignment-notifications-native/verify.py": "3241db2946da0f331fe1b8beb3f256ba8e1911a50384166a7a9f59ee00c1519e",
+    "ci/assignment-notifications-native/PLAN.json": "4a5bc624072da4c10661a48c420a2696f25cf24f877aa67ca3f84822b1117a6e",
+    "ci/public-assistant-http-native/verify.py": "0ae8aaffda6da60e24fba609ffdf595cce9658905fb646d3728ffc864eecb6d0"
+  },
+  "runtime": {
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+    "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "pydantic": "2.8.0",
+    "client_memory_MiB": 1536,
+    "client_pids": 192,
+    "client_tmpfs_MiB": 128,
+    "postgres_memory_MiB": 768,
+    "postgres_pids": 96,
+    "postgres_tmpfs_MiB": 384,
+    "phase_seconds": 180,
+    "workflow_minutes": 40,
+    "all_clients_readonly_capdrop_all": true,
+    "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+    "httpx": "0.27.0"
+  },
+  "status": "SOURCE_ONLY_PENDING_REVIEW_NEW2_STATUS_EXPIRY_UNRUN",
+  "operations_parent": "c12732698d712c31f3a735c9173ad493629681ea",
+  "operations_parent_tree": "8c8dae0695dbc80c9da6a42e1ad5a82d4127aba5",
+  "ref": "codex-ci-internal-assistant-status-expiry-native-20261207",
+  "inherited_paths": 488,
+  "total_paths": 494,
+  "new_paths": 6,
+  "modes": [
+    "status2"
+  ],
+  "total_cases": 2,
+  "application": {
+    "commit": "3ff0e1b0034bf376194dfa1ef32321028a1b2125",
+    "tree": "1ca885f4d47d82bbcb07ef2674b6b2105eb929c8",
+    "parent": "19e3a63a4392bc53558bf7a7067218b1291e0cd1",
+    "parent_tree": "faa51c250d43bcd83672d7830b3899af5c4b1c99",
+    "base": "19e3a63a4392bc53558bf7a7067218b1291e0cd1",
+    "base_tree": "faa51c250d43bcd83672d7830b3899af5c4b1c99",
+    "old_paths": 416,
+    "paths": 417,
+    "expected_models": 108,
+    "files": {
+      "services/internal_assistant_actions.py": {
+        "tuple": "100644 blob 7c15d5547c2e761507a6ea1417c7d3b7420aed2b",
+        "bytes": 16052,
+        "sha256": "615696fb127cce6b8595ecb9c66a06782d48185c2721726ae52e77601cfb19ec"
+      },
+      "tests/test_internal_assistant_status_expiry.py": {
+        "tuple": "100644 blob 4e82c051a0d85062189a0f5e7a6f5178b63bf999",
+        "bytes": 8278,
+        "sha256": "98f0c49b7390a05bb07425ad0715246d0d60f52ae3a3af8d683a45b2e63495ed"
+      }
+    }
+  },
+  "manifest_sha256": "d8d72e8c3141a540ad7638aaf240e0965c31e558412b9660750b2c4e035d9cbe",
+  "suites": {
+    "status": {
+      "file": "tests/test_internal_assistant_status_expiry.py",
+      "classes": {
+        "InternalAssistantStatusExpiryTests": [
+          "test_reauthenticated_status_preserves_valid_pending_and_durably_expires_overdue_preview",
+          "test_status_expiry_under_request_lock_prevents_queued_same_key_confirmation_from_writing"
+        ]
+      },
+      "methods": [
+        "InternalAssistantStatusExpiryTests.test_reauthenticated_status_preserves_valid_pending_and_durably_expires_overdue_preview",
+        "InternalAssistantStatusExpiryTests.test_status_expiry_under_request_lock_prevents_queued_same_key_confirmation_from_writing"
+      ],
+      "count": 2,
+      "sha256": "98f0c49b7390a05bb07425ad0715246d0d60f52ae3a3af8d683a45b2e63495ed"
+    }
+  },
+  "database": {
+    "name": "ildr_platform_test_20261025",
+    "host": "127.0.0.1",
+    "port": 55449,
+    "marker": "ildr-internal-status-ci:<mode>:<nonce>",
+    "class_schema": "internal_actions_test_<uuidhex>",
+    "test_fixture_schemas": 1,
+    "registered_models": 108,
+    "fixture": "Model-created private schema: 107 non-Journal models plus actual unchanged f8 upgrade SQL installs Journal/trigger/RLS in that private schema. No public Alembic chain or separate migration phase."
+  },
+  "execution": "Only the exact two new status-expiry definitions once. Actual JWT/current auth/session-CSRF and PostgreSQL clock, durable status commit and queued same-key advisory lock wait. One fresh marked owned DB/private test schema. Prior33 and public109 migration results are unchanged credit only; not loaded as suites or replayed. Private fixture imports accepted actions test helpers without TestCase inheritance/discovery.",
+  "scope": {
+    "cases": 2,
+    "new_http_asgi_dispatch_claim": false,
+    "fixture_ddl": "Actual unchanged f8 upgrade SQL invoked inside private test schema setup; no standalone public migration109/downgrade/reupgrade/security probes.",
+    "no_claims": [
+      "new HTTP/ASGI/server proof",
+      "genuine historical migration replay",
+      "current Supabase recovery or production migration",
+      "main/startup/lifespan",
+      "real model/provider",
+      "real accounts or property operations",
+      "activation/deployment",
+      "old33 replay",
+      "109 catalog replay"
+    ]
+  },
+  "guards": "Seven inherited exact helper pins and unchanged connection/public object guard AST, same pinned dependencies/images/resource/time caps, network-none private PG and readonly client/env-i/no inherited secrets. Finite typed inventory/two-case/result/failure only. Both known boundary worker leases returned and executor joined.",
+  "preservation": "All488 old ops paths unchanged; complete417 app manifest plus exact two-path parent delta. Private schema cleanup and pretest public objects/catalog/rows/sequences/security/namespaces/server start preserved. Marked DB removed/absence confirmed; stopped nonOOM client, unchanged nonOOM PG; only marker-owned containers/image/scratch removed.",
+  "limits": [
+    "New2/PG/Bash/Docker actual execution UNRUN by author; stdlib source/AST/hash and synthetic strict-parser controls only.",
+    "The leaf calls the real service with Request/HTTPBearer credentials; no new ASGI/HTTP/main startup claim.",
+    "Private fixture f8 DDL is necessary setup, not a standalone historical migration or old109 proof replay.",
+    "Existing33 and109 actual results remain separately credited unchanged; no633/read20/HTTP20/Gateway12 replay.",
+    "Same180-second phase/1536MiB client/768MiB PG/192+96PIDs/2+1CPU/128+384tmpfs/40min workflow; one finite mode, no cap raise.",
+    "Root owns full review, source push and first one-shot hosted run; production source/schema/flags unchanged."
+  ]
+}
