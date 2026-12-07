@@ -1,0 +1,43 @@
+name: Isolated prepared account assignment union and ENES
+on:
+  push:
+    branches: [codex-ci-platform-assignment-union-select-20261207]
+permissions:
+  contents: read
+concurrency:
+  group: admin-assignment-refresh-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  focused:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' &&
+      github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_attempt == 1 && github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Read exact reviewed operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: build-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact reviewed account assignment refresh source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilovedrrealty/iLoveDRRealty
+          ref: e457d0bf5aba1379bad89a73f3e202515de8909e
+          path: frontend-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Prepare exact assets and diagnose owned assignment UI
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/build-ops/ci/platform-assignment-union-select-20261207/run-hosted.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/build-ops" "$GITHUB_WORKSPACE/frontend-source"
