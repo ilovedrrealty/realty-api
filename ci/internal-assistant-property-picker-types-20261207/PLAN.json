@@ -1,0 +1,140 @@
+{
+  "status": "SOURCE_ONLY_CORRECTED_PICKER_TSC_ONE_ON_BUILD_COMPILED_ENES_ALL_UNRUN_PRIOR17_CREDIT",
+  "parent": "537ee1af90e5788791fa6e4354c52371281eff80",
+  "parent_tree": "82937b207d948f32f00c79e6f4e886e70dbc4eac",
+  "inherited_paths": 506,
+  "current_paths": 515,
+  "new_paths": [
+    ".github/workflows/internal-assistant-property-picker-types-20261207.yml",
+    "ci/internal-assistant-property-picker-types-20261207/PLAN.json",
+    "ci/internal-assistant-property-picker-types-20261207/verify-source.py",
+    "ci/internal-assistant-property-picker-types-20261207/source-manifest.json",
+    "ci/internal-assistant-property-picker-types-20261207/run-hosted.sh",
+    "ci/internal-assistant-property-picker-types-20261207/result.py",
+    "ci/internal-assistant-property-picker-types-20261207/serve-fixture.mjs",
+    "ci/internal-assistant-property-picker-types-20261207/run-browser.mjs",
+    "ci/internal-assistant-property-picker-types-20261207/prepare-browser.py"
+  ],
+  "ref": "codex-ci-internal-assistant-property-picker-types-20261207",
+  "frontend": {
+    "commit": "178a1cfdd7c4c3679319610eba147e8860e5c77f",
+    "tree": "5413dd97452b9b93415ebaaaad9154c05ef96421",
+    "parent": "6eb4a17c7ecde810105db9ae556560ab005e576e",
+    "paths": 670
+  },
+  "source_manifest_sha256": "8363eeeb765532a48a081bc29ba789010d50967c243007969f75fab5c63eecd4",
+  "test_definitions": [
+    "fixed existing Admin GET uses cookies and client no-store and projects away every private full-row field",
+    "raw JSON replies are bounded and malformed full rows, duplicates and response pagination cannot escape",
+    "invalid query, page or role is rejected before any fetch and query text cannot replace the fixed route",
+    "one latest debounced search performs fresh before and after sessions and supports explicit browsing",
+    "older ignored-abort results cannot replace a newer query or its selected exact UUID",
+    "editing query or status synchronously clears selected labels and the action target before debounce",
+    "only a current result can populate a target and selection never calls preview or execute",
+    "bounded pagination clears selection and cannot jump outside current result range or page 1000",
+    "same-role actor change at final session withholds all fetched names and clears target",
+    "renewed same-actor token and downgraded role cannot release prior-session labels",
+    "ordinary role and wrong current actor dispatch no Admin listing read",
+    "hide cancels both waiting and active callbacks without automatic restoration on focus return",
+    "every browser privacy event clears labels and navigation permanently retires until explicit activation",
+    "actor/workspace activation and disposal invalidate late callbacks and erase private search state",
+    "access errors discard response bodies and unavailable requests never display server error text",
+    "actual session adapter access failure closes the containing assistant without dispatching a listing read",
+    "aborted API reads do not release a late body even when a synthetic fetch ignores abort"
+  ],
+  "cases": 0,
+  "standalone_tsc": true,
+  "vite_builds": 1,
+  "build_flags": "Owned archived copy only: assistant true,actions true; no default-off replay or actual setting activation.",
+  "journeys": [
+    "search_confirm",
+    "location_browse_pages",
+    "manual_reference",
+    "late_query",
+    "late_hide",
+    "late_workspace",
+    "late_identity"
+  ],
+  "locales": [
+    "en",
+    "es"
+  ],
+  "compiled_journeys": 14,
+  "geometries": 4,
+  "accepted_resources": {
+    "node_memory_swap_GiB": 8,
+    "browser_memory_swap_GiB": 2,
+    "fixture_memory_swap_MiB": 192,
+    "cpus_each": 2,
+    "pids_each": 256,
+    "node_tmpfs_MiB": 128,
+    "fixture_tmpfs_MiB": 32,
+    "browser_tmpfs_MiB": 256,
+    "browser_shm_MiB": 256,
+    "install_seconds": 500,
+    "tests_seconds": 240,
+    "TSC_and_each_build_seconds": 360,
+    "browser_seconds": 420,
+    "workflow_minutes": 40,
+    "images_and_playwright": "Exact unchanged accepted d1be pins and tar SHA512",
+    "network": "Install locked npm ci --ignore-scripts bridge only; test/TSC/build none; browser in owned fixture namespace network none."
+  },
+  "known_aborted_GET_observation_budget": {
+    "contexts": 14,
+    "maximum_total": 56,
+    "per_context": 4,
+    "parent_contexts": 18,
+    "parent_total_budget": 64,
+    "note": "New first-run coverage-scaled request observation bound; physical resource/deadline/network/unknown/writes safeguards unchanged. Only exact source Fonts stylesheet GET and queryless GSI client GET known. All external requests aborted before dispatch;unknown/writes0."
+  },
+  "fixture": {
+    "scope": "owned-property-picker-ui",
+    "admin_read": "Existing GET /admin/listings finite page/page_size10/q/status query;11 synthetic four-field rows with extra private sentinel fields; no response no-store header on list route, matching existing contract.",
+    "fresh_sessions": "Every GET requires an actual preceding current synthetic session event; completed accepted searches require immediate following same-actor session in compiled driver. Identity swap requires A before/B after and closed private UI. This is mock transport evidence, not real auth.",
+    "mutations": "Only selected edit preview+confirm and manual preview linkage. Global expected previews4/executes2/applied2;status/logout0. No other write adapters or model calls.",
+    "held_abort": "Only owned older-query GET ignores abort; never write/session. Current API abort and controller generation/current-scope checks remain real compiled app code.",
+    "storage": "No query/labels/private metadata/tokens persisted; existing opaque continuity unchanged.",
+    "owned_controls": "nonce in private<=4096B owner-mode0600 facts; reset/hold_search/release_search/identity_swap only;bounded300events/100readrecords."
+  },
+  "preservation": "All506 parent tuples exact. Full670 current frontend bytes and immediate6eb parent: only exact two-replacement component alias changes; all669outside exact. Prior17 leaf+API/library dependency source tuples explicitly bound, inventory counted but never rerun. Seven source checkpoints: host/copy/install/TSC/build/browser/finalhost.",
+  "prior_credits": [
+    {
+      "run": 47737702000,
+      "ops": "537ee1af90e5788791fa6e4354c52371281eff80",
+      "frontend": "6eb4a17c7ecde810105db9ae556560ab005e576e",
+      "scope": "Actual17PASS, typecheckFAILURE TS2440/2554/7006/7009; build/browserUNRUN and cleanupverified. New child fixes exact TSX class/function naming conflict only; freshTSC/build/browser required."
+    },
+    {
+      "run": 47732902923,
+      "ops": "d1be6283708d856ed18e72afc64440b259ffe6e7",
+      "frontend": "adbe29b22f0073973b6c0762344d059129e6ced3",
+      "scope": "Accepted28 action tests/off-on build/18 action compiled flows and safe resources/cleanup; no replay or claim these cover new picker."
+    },
+    {
+      "scope": "Old read16,assignment21,backend33/new2/migration109 and633 remain separate accepted evidence; none selected here."
+    }
+  ],
+  "qualifications": [
+    "All newTSC/Vite/compiled14/geometry4/Docker/Bash runtimeUNRUN. No test phase in this lane; actual prior17 retained only for exact frozen dependency scope, overall oldrun remainsFAILURE.",
+    "No real backend/get_current_user/JWT/CSRF enforcement/DB/provider/model/payment/email/deployment proof in this synthetic frontend lane.",
+    "Selected UUID->exact existing preview phrase/confirmed target tested on owned mock domain only; not actual property modification.",
+    "Current endpoint full rows may exceed1MiB; real network performance/large pages not claimed.",
+    "Raw TAP and detailed browser/fixture frames feed strict source-bound private parser; only finite summaries/counters printed, scratch removed after verified cleanup.",
+    "No secrets/.env/credentials/settings/roles/data/migrations/environment/provider/billing changes; Root alone owns first push/run."
+  ],
+  "prior17_credit": {
+    "run": 47737702000,
+    "job": 146361515615,
+    "frontend": "6eb4a17c7ecde810105db9ae556560ab005e576e",
+    "overall": "FAILURE at TSC; tests phase actually17PASS; build/browserUNRUN.",
+    "source_tuples": {
+      "tests/internal-action-property-picker.test.cjs": "100644 blob e8c7eb80612a43a16e9511ed8d64b9a527ca3bf7",
+      "apps/dashboard/src/api/internalActionListings.ts": "100644 blob 6c62928e03df0d47a3a383b4c3f1c30e11fef4c9",
+      "apps/dashboard/src/lib/internalActionPropertyPicker.ts": "100644 blob ef011f0b1ec05b678e3e7a3a0b3d7ae0a5a4c0ea",
+      "apps/dashboard/src/api/internalAssistant.ts": "100644 blob c31d5de4a43a36273a2b56413927913a00f427c3",
+      "apps/dashboard/src/lib/internalAssistant.ts": "100644 blob c7b8ab52eada0389ef57796a148a3193603536f3",
+      "apps/dashboard/src/api/internalAssistantActions.ts": "100644 blob 1b72a51d18361e5f3e7a3e953cfb36a6d915d2cd"
+    },
+    "constraint": "Full669 outside TSX alias exact plus these explicit dependency tuples; no test dispatch in new lane."
+  }
+}
