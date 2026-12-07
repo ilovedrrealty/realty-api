@@ -318,7 +318,12 @@ is an idempotency authority.
         else:
             if prior is None:
                 raise _unavailable("assistant_scope_changed", 409)
-            output = projection(prior)
+            # Same actor/request lock and actual DB clock also settle overdue
+            # status after reauthentication, without confirming a domain write.
+            if prior.state == "pending" and now >= prior.expires_at:
+                output = _finish(prior, "expired", "preview_expired")
+            else:
+                output = projection(prior)
         budget.checkpoint()
         _enabled()
         db.commit()
