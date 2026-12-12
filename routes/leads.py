@@ -58,6 +58,9 @@ router = APIRouter(tags=["leads"], route_class=PrivateMineRoute)
 
 # ── Schemas ──────────────────────────────────────────────────────────────────
 
+from schemas.viewing_interest import ViewingInterestDetails
+
+
 class LeadCreate(BaseModel):
     type: Literal["property_inquiry", "buyer_interest", "seller_interest", "rental_interest", "booking"] = "property_inquiry"
     name: str = Field(min_length=1, max_length=200)
@@ -68,6 +71,7 @@ class LeadCreate(BaseModel):
     submission_id: Optional[UUID] = None
     tracking: Optional[LeadTracking] = None
     valuation_subject: SellerValuationSubject | None = None
+    viewing_request: ViewingInterestDetails | None = None
 
     @field_validator("name", "email", mode="before")
     @classmethod
@@ -95,6 +99,8 @@ class LeadCreate(BaseModel):
             or self.tracking is None or not self.tracking.contact_consent
         ):
             raise ValueError("A valuation request must be a seller lead with contact consent and a submission identifier")
+        if self.viewing_request is not None and (self.type != "property_inquiry" or self.submission_id is None):
+            raise ValueError("A viewing request needs a property inquiry and submission identifier")
         return self
 
 
@@ -104,6 +110,7 @@ class LegacyLeadCreate(LeadCreate):
 
 
 class LeadResponse(BaseModel):
+    viewing_request: ViewingInterestDetails | None = None
     id: str
     type: str
     name: str
@@ -223,6 +230,7 @@ def _build_response(lead: Lead, db: Session, include_ghl: bool = False, include_
         email=lead.email,
         phone=lead.phone,
         message=lead.message,
+        viewing_request=lead.viewing_request,
         property_id=str(lead.property_id) if lead.property_id else None,
         property_title=property_title,
         listing_realtor_id=listing_realtor_id,
@@ -257,6 +265,8 @@ def _get_notify_email(db: Session) -> str:
 
 def _receipt(lead: Lead) -> dict:
     receipt = {"id": str(lead.id), "status": lead.status, "measurement": measurement_receipt(lead)}
+    if getattr(lead, "viewing_request", None) is not None:
+        receipt["viewing_request_registered"] = True
     if getattr(lead, "_valuation_request_registered", False):
         receipt["valuation_request_registered"] = True
     return receipt
@@ -277,7 +287,8 @@ def _existing_submission(body: LeadCreate, db: Session, user, legacy: bool = Fal
               str(lead.from_user_id) if lead.from_user_id else None)
     submitted_tracking = body.tracking.model_dump(mode="json", exclude_none=True) if body.tracking else None
     saved_tracking = {k: v for k, v in (lead.tracking or {}).items() if k not in {"received_at", "version"}} or None
-    if actual != expected or submitted_tracking != saved_tracking:
+    viewing = body.viewing_request.model_dump(mode="json") if body.viewing_request is not None else None
+    if actual != expected or submitted_tracking != saved_tracking or lead.viewing_request != viewing:
         raise HTTPException(status_code=409, detail="This submission identifier was already used. Start a new request.")
     if body.type == "seller_interest":
         intake = db.get(SellerValuationIntake, lead.id)
@@ -291,6 +302,8 @@ def _existing_submission(body: LeadCreate, db: Session, user, legacy: bool = Fal
 def _persist_submission(body: LeadCreate, db: Session, user=None, legacy: bool = False):
     if legacy and body.valuation_subject is not None:
         raise HTTPException(422, "Use the property valuation form", headers={"Cache-Control": "no-store"})
+    if legacy and body.viewing_request is not None:
+        raise HTTPException(422, "Use the viewing request form", headers={"Cache-Control": "no-store"})
     existing = _existing_submission(body, db, user, legacy)
     if existing:
         return existing, False
@@ -318,7 +331,15 @@ def _persist_submission(body: LeadCreate, db: Session, user=None, legacy: bool =
     lead = Lead(type=body.type, name=body.name, email=body.email, phone=body.phone, message=body.message,
                 property_id=body.property_id if not legacy else None,
                 from_user_id=user.id if user and not legacy else None, status="new",
-                submission_id=body.submission_id, tracking=tracking_metadata(body))
+                submission_id=body.submission_id, tracking=tracking_metadata(body),
+                viewing_request=body.viewing_request.model_dump(mode="json") if body.viewing_request is not None else None)
+    if body.viewing_request is not None and user is not None and user.role == "buyer" and user.assigned_realtor_id:
+        # This approved account relationship is server-owned, never a property
+        # agent or client-supplied destination. The viewing route holds fresh
+        # ordered account/agent locks through this atomic transaction.
+        lead.assigned_realtor_id = user.assigned_realtor_id
+        lead.assigned_at = datetime.now(timezone.utc)
+        lead.status = "assigned"
     db.add(lead)
     queued = lead_delivery.enabled()
     try:
@@ -352,7 +373,7 @@ def _persist_submission(body: LeadCreate, db: Session, user=None, legacy: bool =
     return lead, True
 
 @router.post("/leads", status_code=201)
-@limiter.limit("3/minute")
+@limiter.shared_limit("3/minute", scope="new-lead-intake")
 def create_lead(
     request: Request,
     response: Response,
@@ -361,6 +382,12 @@ def create_lead(
     user=Depends(get_optional_user),
 ):
     response.headers["Cache-Control"] = "no-store"
+    if body.viewing_request is not None:
+        raise HTTPException(422, "Use the viewing request form")
+    return submit_new_lead(body, db, user)
+
+
+def submit_new_lead(body, db, user):
     lead, created = _persist_submission(body, db, user)
     if not created or getattr(lead, "_delivery_enqueued", False):
         return _receipt(lead)

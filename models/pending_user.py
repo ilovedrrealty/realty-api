@@ -1,6 +1,6 @@
 import uuid
 from sqlalchemy import Column, Text, Integer, TIMESTAMP, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, JSONB
 from database import Base
 
 
@@ -11,6 +11,8 @@ class PendingUser(Base):
     email = Column(Text, nullable=False, unique=True)
     password_hash = Column(Text, nullable=False)
     display_name = Column(Text, nullable=False)
+    # Preferences do not change the single approved authorization role.
+    signup_interests = Column(JSONB, nullable=False, server_default="[]", default=list)
     phone = Column(Text, nullable=True)
     verification_code = Column(Text, nullable=True)
     verification_code_expires_at = Column(TIMESTAMP(timezone=True), nullable=True)

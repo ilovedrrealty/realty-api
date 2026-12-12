@@ -1,7 +1,7 @@
 import uuid
 import sqlalchemy
 from sqlalchemy import Column, Text, Boolean, Integer, Sequence, Enum as SAEnum, TIMESTAMP, ForeignKey, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, JSONB
 from database import Base
 
 user_role = SAEnum("buyer", "owner", "realtor", "admin", name="user_role", create_type=True)
@@ -24,6 +24,8 @@ class User(Base):
     role = Column(user_role, nullable=False, server_default="buyer")
     status = Column(user_status, nullable=False, server_default="active")
     display_name = Column(Text, nullable=False)
+    # Preferences do not change the single approved authorization role.
+    signup_interests = Column(JSONB, nullable=False, server_default="[]", default=list)
     phone = Column(Text)
     email_verified = Column(Boolean, nullable=False, default=False)
     verification_code = Column(Text, nullable=True)

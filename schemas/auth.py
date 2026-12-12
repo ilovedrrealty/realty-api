@@ -1,4 +1,5 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from schemas.signup_interests import SignupInterest, normalize_signup_interests
 from typing import Optional, Literal
 import uuid
 
@@ -8,6 +9,9 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     phone: Optional[str] = Field(default=None, max_length=30)
+    signup_interests: list[SignupInterest] = Field(default_factory=list, max_length=8)
+
+    _interests = field_validator("signup_interests", mode="before")(normalize_signup_interests)
 
 
 class LoginRequest(BaseModel):
@@ -44,6 +48,9 @@ class CreateAdminUserBody(BaseModel):
 class GoogleAuthRequest(BaseModel):
     access_token: str
     locale: Literal["en", "es"] = "en"
+    signup_interests: list[SignupInterest] = Field(default_factory=list, max_length=8)
+
+    _interests = field_validator("signup_interests", mode="before")(normalize_signup_interests)
 
 
 class UpdateProfileRequest(BaseModel):

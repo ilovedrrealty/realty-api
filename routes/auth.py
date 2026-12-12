@@ -82,6 +82,7 @@ def register(request: Request, body: RegisterRequest, db: Session = Depends(get_
         existing_pending.password_hash = hash_password(body.password)
         existing_pending.display_name = body.display_name
         existing_pending.phone = body.phone
+        existing_pending.signup_interests = body.signup_interests
         existing_pending.verification_code = code
         existing_pending.verification_code_expires_at = code_expires_at
         existing_pending.verification_attempts = 0
@@ -93,6 +94,7 @@ def register(request: Request, body: RegisterRequest, db: Session = Depends(get_
             password_hash=hash_password(body.password),
             display_name=body.display_name,
             phone=body.phone,
+            signup_interests=body.signup_interests,
             verification_code=code,
             verification_code_expires_at=code_expires_at,
             last_code_sent_at=now,
@@ -136,6 +138,7 @@ def verify_email(request: Request, body: VerifyRequest, response: Response, db: 
         password_hash=pending.password_hash,
         display_name=pending.display_name,
         phone=pending.phone,
+        signup_interests=pending.signup_interests or [],
         email_verified=True,
         # user_code is assigned by the DB sequence (DEFAULT nextval)
     )
@@ -213,6 +216,7 @@ def me(user: User = Depends(get_current_user)):
         "paypal_email": user.paypal_email,
         "has_password": user.password_hash is not None,
         "has_google": user.google_id is not None,
+        "signup_interests": user.signup_interests or [],
     }
 
 
@@ -364,6 +368,7 @@ def google_auth(body: GoogleAuthRequest, response: Response, db: Session = Depen
                 password_hash=None,
                 display_name=name,
                 google_id=google_id,
+                signup_interests=body.signup_interests,
                 email_verified=True,
                 avatar_url=picture,
             )

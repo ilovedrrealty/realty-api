@@ -602,6 +602,7 @@ def list_users(role: Optional[str] = Query(None), status: Optional[str] = Query(
             "id": str(u.id), "user_code": u.user_code,
             "email": u.email, "role": u.role, "status": u.status,
             "display_name": u.display_name, "phone": u.phone,
+            "signup_interests": u.signup_interests or [],
             "created_at": u.created_at, "avatar_url": u.avatar_url,
             "assigned_realtor_id": str(u.assigned_realtor_id) if u.assigned_realtor_id else None,
             "assigned_realtor_name": (r.display_name or r.email) if r else None,

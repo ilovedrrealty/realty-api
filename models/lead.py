@@ -27,4 +27,5 @@ class Lead(Base):
     ghl_synced_at       = Column(TIMESTAMP(timezone=True), nullable=True)
     # Private operational metadata. Existing and legacy leads remain NULL.
     submission_id       = Column(UUID(as_uuid=True), nullable=True)
+    viewing_request     = Column(JSONB, nullable=True)
     tracking            = Column(JSONB, nullable=True)
