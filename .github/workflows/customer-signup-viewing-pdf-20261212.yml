@@ -1,0 +1,55 @@
+name: New signup viewing and property PDF flows
+on:
+  push:
+    branches: [codex-ci-customer-signup-viewing-pdf-v6-20261212]
+permissions:
+  contents: read
+concurrency:
+  group: customer-property-flows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  frontend:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' && github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false && github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_attempt == 1 && github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Read exact reviewed operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: build-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact integrated public and Admin interfaces
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilovedrrealty/iLoveDRRealty
+          ref: 6732623a50196d9fc942163232395a5588d521ec
+          path: frontend-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Actual compiled builds and remaining ENES browser flows; retain prior unit and TSC proofs
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/build-ops/ci/customer-signup-viewing-pdf-20261212/run-frontend.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/build-ops" "$GITHUB_WORKSPACE/frontend-source"
+      - name: Recheck exact synthetic evidence allowlist before upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -S -B "$GITHUB_WORKSPACE/build-ops/ci/customer-signup-viewing-pdf-20261212/artifact-guard.py" "$RUNNER_TEMP/ildr-customer-evidence-$GITHUB_RUN_ID"
+      - name: Preserve only synthetic PDFs and every rendered page for human review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-property-pdf-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/ildr-customer-evidence-${{ github.run_id }}/*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 6
+          include-hidden-files: false
