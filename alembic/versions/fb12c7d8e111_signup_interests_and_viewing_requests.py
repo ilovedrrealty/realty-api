@@ -26,6 +26,10 @@ def upgrade():
 
 def downgrade():
     db = op.get_bind()
+    # Hold these fixed, ordered relation locks through the existing Alembic
+    # transaction: no writer may populate a checked column before its DDL.
+    # Unqualified names preserve the migration's configured schema/search_path.
+    db.execute(sa.text("LOCK TABLE leads, pending_users, users IN ACCESS EXCLUSIVE MODE"))
     populated = db.execute(sa.text("SELECT EXISTS(SELECT FROM users WHERE signup_interests <> '[]'::jsonb) OR EXISTS(SELECT FROM pending_users WHERE signup_interests <> '[]'::jsonb) OR EXISTS(SELECT FROM leads WHERE viewing_request IS NOT NULL)")).scalar()
     if populated:
         raise RuntimeError("Retained onboarding or viewing-request data must not be discarded")
