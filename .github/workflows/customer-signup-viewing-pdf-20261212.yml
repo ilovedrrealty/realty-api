@@ -1,0 +1,106 @@
+name: New signup viewing and property PDF flows
+on:
+  push:
+    branches: [codex-ci-customer-signup-viewing-pdf-20261212]
+permissions:
+  contents: read
+concurrency:
+  group: customer-property-flows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' && github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false && github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_attempt == 1 && github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Read exact reviewed operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: assistant-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact current signup and viewing backend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d7bd18786f48c203bbb3a5afd1687b9616d9bd60
+          path: assistant-app
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact previous model schema
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3ff0e1b0034bf376194dfa1ef32321028a1b2125
+          path: prior-backend
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Read exact accepted dependency source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 01695530df670a94ac28f8b3bf36cc34b5b7a942
+          path: assistant-dependencies
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Read exact accepted dependency recipe
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c193a925ba57ea2d67ea48c44e5262817885c8a2
+          path: assistant-recipe
+          fetch-depth: 1
+          persist-credentials: false
+      - name: New native cases and real guarded migration with concurrency
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/assistant-ops/ci/customer-signup-viewing-pdf-20261212/run-native.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/assistant-ops" "$GITHUB_WORKSPACE/assistant-app" "$GITHUB_WORKSPACE/assistant-dependencies" "$GITHUB_WORKSPACE/assistant-recipe" "$GITHUB_WORKSPACE/prior-backend"
+  frontend:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' && github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false && github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_attempt == 1 && github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Read exact reviewed operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: build-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact integrated public and Admin interfaces
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilovedrrealty/iLoveDRRealty
+          ref: e68df0de8f34df7bd23de79e2113ad21b0b4ab42
+          path: frontend-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: New unit cases actual Next and dashboard builds and compiled ENES flows
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/build-ops/ci/customer-signup-viewing-pdf-20261212/run-frontend.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/build-ops" "$GITHUB_WORKSPACE/frontend-source"
+      - name: Recheck exact synthetic evidence allowlist before upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -S -B "$GITHUB_WORKSPACE/build-ops/ci/customer-signup-viewing-pdf-20261212/artifact-guard.py" "$RUNNER_TEMP/ildr-customer-evidence-$GITHUB_RUN_ID"
+      - name: Preserve only synthetic PDFs and every rendered page for human review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-property-pdf-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/ildr-customer-evidence-${{ github.run_id }}/*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 6
+          include-hidden-files: false

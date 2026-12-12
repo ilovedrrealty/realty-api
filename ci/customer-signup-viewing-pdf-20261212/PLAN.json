@@ -1,0 +1,172 @@
+{
+  "status": "FROZEN_REVIEWABLE_SOURCE_ONLY_ALL_FUNCTIONAL_ACCEPTANCE_UNRUN",
+  "ready_for_root_review": true,
+  "ref": "codex-ci-customer-signup-viewing-pdf-20261212",
+  "parent": "1767fc862ad013b677a4e6190e5f816d60cb44a7",
+  "parent_tree": "5883d9a532ca70b66ea236c9dbfc828c3ea6ba52",
+  "new_paths": [
+    ".github/workflows/customer-signup-viewing-pdf-20261212.yml",
+    "ci/customer-signup-viewing-pdf-20261212/PLAN.json",
+    "ci/customer-signup-viewing-pdf-20261212/artifact-guard.py",
+    "ci/customer-signup-viewing-pdf-20261212/backend-worker.py",
+    "ci/customer-signup-viewing-pdf-20261212/migration-worker.py",
+    "ci/customer-signup-viewing-pdf-20261212/pdf-review.mjs",
+    "ci/customer-signup-viewing-pdf-20261212/prepare-assets.py",
+    "ci/customer-signup-viewing-pdf-20261212/result.py",
+    "ci/customer-signup-viewing-pdf-20261212/run-browser.mjs",
+    "ci/customer-signup-viewing-pdf-20261212/run-frontend.sh",
+    "ci/customer-signup-viewing-pdf-20261212/run-native.sh",
+    "ci/customer-signup-viewing-pdf-20261212/serve-fixture.mjs",
+    "ci/customer-signup-viewing-pdf-20261212/source-manifest.json",
+    "ci/customer-signup-viewing-pdf-20261212/verify-source.py"
+  ],
+  "backend": {
+    "commit": "d7bd18786f48c203bbb3a5afd1687b9616d9bd60",
+    "tree": "9339d613385e9923d4bc1584fc07c19d6852ef2f",
+    "parents": [
+      "3afcc88734af2c12aa0b41afd870e980c8c0232d"
+    ],
+    "paths": 422
+  },
+  "frontend": {
+    "commit": "e68df0de8f34df7bd23de79e2113ad21b0b4ab42",
+    "tree": "a3b0150af586182e40f1239e0a3e9cbaae5d1a33",
+    "parents": [
+      "f91becc94dcc344ccf3c8177c9fa94579c4d3a40",
+      "4b6f64b5e6c42995a1912c362a82ff292e92c71f"
+    ],
+    "paths": 684
+  },
+  "prior_backend": {
+    "commit": "3ff0e1b0034bf376194dfa1ef32321028a1b2125",
+    "tree": "1ca885f4d47d82bbcb07ef2674b6b2105eb929c8",
+    "parents": [
+      "19e3a63a4392bc53558bf7a7067218b1291e0cd1"
+    ],
+    "paths": 417
+  },
+  "source_manifest_sha256": "52e2cb5aae64efe394e7f7bed253490556a9ba5b93d7a88be8aaaeda7fb6f40e",
+  "backend_tests": [
+    "SignupInterestInputTests.test_finite_multiple_preferences_do_not_accept_privileged_or_duplicate_choices",
+    "SignupViewingRequestTests.test_guest_request_is_a_real_private_lead_with_atomic_outbox_and_no_account_or_calendar_confirmation",
+    "SignupViewingRequestTests.test_profile_contact_is_server_derived_for_current_verified_roles_and_caller_override_is_refused",
+    "SignupViewingRequestTests.test_guest_requires_explicit_consent_contact_and_plain_finite_fields",
+    "SignupViewingRequestTests.test_only_current_public_property_accepts_a_new_request_and_private_errors_do_not_disclose_titles",
+    "SignupViewingRequestTests.test_same_actor_retry_keeps_original_contact_after_profile_change_and_withdrawal_without_requeue",
+    "SignupViewingRequestTests.test_guest_retry_ignores_non_authoritative_attribution_changes_but_not_contact_or_intent_changes",
+    "SignupViewingRequestTests.test_concurrent_same_request_has_one_lead_and_one_outbox",
+    "SignupViewingRequestTests.test_proven_pre_storage_time_and_profile_contact_rejections_can_be_corrected",
+    "SignupViewingRequestTests.test_same_uuid_inflight_at_preferred_time_boundary_retains_recovery_until_commit",
+    "SignupViewingRequestTests.test_assigned_buyer_stays_with_approved_agent_and_never_routes_contact_to_other_listing_agent",
+    "SignupViewingRequestTests.test_body_origin_and_shared_rate_limit_refuse_before_new_storage",
+    "SignupViewingRequestTests.test_password_signup_interests_survive_verification_without_role_grants",
+    "SignupViewingRequestTests.test_new_google_signup_stores_interests_but_existing_google_login_never_overwrites_them_or_role"
+  ],
+  "frontend_tests": {
+    "tests/signup-interests-viewing-request.test.cjs": [
+      "signup offers eight concrete multiple interests and canonicalizes selection without adding an Admin role",
+      "duplicate same-page clicks share one transport and the durable receipt prevents repeats",
+      "reload after an uncertain result reuses original request UUID and stores no contact or note",
+      "pending business changes cannot silently allocate a new id or send a different request",
+      "fresh tracking or language does not change same business id; original business fields still bind",
+      "storage refusal and corrupt continuity fail before any POST instead of forgetting an unknown outcome",
+      "profile scope never accepts caller-supplied contacts and is isolated from guest and other accounts",
+      "unverified or malformed success retains the same id for recovery",
+      "only explicit pre-storage schema rejection clears an invalid draft continuity record",
+      "preferred time is optional, explicitly Dominican and rejects impossible calendar dates"
+    ],
+    "tests/property-deal.test.cjs": [
+      "property identity, public projection and explicit monetary cadence are preserved",
+      "clearing inputs means missing, while a deliberately entered zero remains a usable assumption",
+      "fee periods need confirmation and currency changes never silently convert or relabel money",
+      "cash deals have conditional dependencies and do not need a fabricated interest rate or term",
+      "complete long-term and daily-rate property models retain existing finance/projection arithmetic",
+      "flip profit and loan payoff retain existing arithmetic, and additional operating costs reduce profit",
+      "growth, tax-exemption and comparison assumptions remain explicit with dependency-specific missing output",
+      "refresh replaces listing-sourced figures, preserves deliberate overrides and rejects another property",
+      "property-bound shared scenarios preserve zero/missing and restore only labeled assumptions for the same listing",
+      "both PDF formats retain current identity and can report incomplete assumptions without invented returns"
+    ]
+  },
+  "runtime": {
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+    "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "pydantic": "2.8.0",
+    "client_memory_MiB": 1536,
+    "client_pids": 192,
+    "client_tmpfs_MiB": 128,
+    "postgres_memory_MiB": 768,
+    "postgres_pids": 96,
+    "postgres_tmpfs_MiB": 384,
+    "phase_seconds": 180,
+    "workflow_minutes": 40,
+    "all_clients_readonly_capdrop_all": true,
+    "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+    "httpx": "0.27.0"
+  },
+  "suites": {
+    "backend": 14,
+    "new_frontend": 20,
+    "migration_native": 7,
+    "compiled_locales": 2,
+    "compiled_journeys": 12,
+    "mobile_geometries": 6,
+    "synthetic_PDFs": 12,
+    "retained_review_PDFs": 12,
+    "photo_fault_PDFs_not_uploaded": 4,
+    "photo_cancel_unmount_cases": 4
+  },
+  "new_runtime_images": {
+    "node": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "browser": "mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0"
+  },
+  "public_package_pins": {
+    "playwright_core": "1.64.1",
+    "pdfjs_dist": "6.5.438",
+    "integrities": "literal SHA512 in prepare-assets.py; registry-only fetch before isolated browser"
+  },
+  "artifacts": {
+    "upload_action": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "retention_days": 1,
+    "max_total_bytes": 20971520,
+    "allowed": "12 deterministic synthetic fixture PDFs plus numbered PNG of every page only",
+    "human_review": "Root must inspect every rendered page; automation is text/geometry/image/link evidence only"
+  },
+  "network": "Native PG networknone server shared namespace; compiled browser and NextSSG own empty loopback syntheticAPI only; npm package/image installation outside runtime; browser writes only fixtureview/registration/viewingRequest; no real provider/model/credential/productiondata",
+  "limits": [
+    "No local Node/PG/build/browser; all new functional acceptance UNRUN.",
+    "No live deployment/migration/recovery proof from these checks. Prior schema is exact parent3ff model-created108+Alembicversion109, not historical chain.",
+    "No old33/14 suite dispatch. Two existing listing/blog build-script checks execute only because official Nextbuild invokes them.",
+    "First branch creation only, public repository readonly workflow, attempt1; Root alone reviews and pushes.",
+    "All Bash and JavaScript syntax/application execution remain UNRUN: no local Bash found; hosted syntax stage required.",
+    "FinalBackend d7 pin independently reviewed by Root; all14 source definitions new. No currentproduction writes, migrations, pushes or deployments by author."
+  ],
+  "source_preparation": "All515 inherited ops mode/type/blob tuples remain unchanged; only new workflow/recipe files added.",
+  "artifact_access": "Verified connected GitHub tools fetch_workflow_run_artifacts then download_workflow_artifact return ZIP file_uri; bounded-download only the named synthetic artifact and view everypagePNG locally before visual acceptance.",
+  "scope": {
+    "new_compiled_flows": [
+      "plain explicit signup ENES including complete Argentina phone",
+      "selected guest property dialog consent and partial-phone refusal",
+      "uncertain ACK then real compiled reload/sameUUID recovery with opaque session metadata",
+      "actual compiled canonical /detail/?id=UUID tracking",
+      "actual past preferredtime safely corrected before one synthetic persist",
+      "held signedprofile transport retires old actor at auth/focus/pageshow and waits actual settle before newactor dispatch",
+      "same property Analyze link/current native-price and cadence prefills/no invented assumptions",
+      "conditionalcashdeps, zero vs missing, clearinput suppressesreturns, no silent currencyconversion",
+      "12 real local PDF downloads incl basic+detailed listing/partial/complete and everypage PDF.js canvas render",
+      "PDF real embeddedphoto/image/color/textbounds/footer/nativecurrency/canonicalannotation+actualv2browserrestore",
+      "fresh export source changed/withdrawn refuses stale PDF",
+      "compiled Admin signupinterests and private Viewing request badge",
+      "two distinct galleryphotos: basic exactlyone nativeImageXObject; detailed exactlytwo",
+      "CORS/oversize announcedphoto rejects beforeplatformdecode and renders explicit unavailablephoto placeholder into temporaryprivatePDF, never uploaded",
+      "hold actualpublicphotoFetch, cancel andunmount, observe routesettlement/networkidle andzero stalePDFdownload"
+    ],
+    "migration": "7actualMigrationContext/Operationscases: exactparent3ff108models+version109, actualfb12upgrade/nativeconstraints/eachguard/emptydowngrade +each3tableswriterfirst anddowngradefirst nativepg_locks waits, READCOMMITTED and rollback",
+    "limits": "No full historical chain, Supabase recovery, current production deploy, real providers/model, real delivery or provider auth proven. Browser transport is synthetic; native router/JWT/PG acceptance separate."
+  }
+}
