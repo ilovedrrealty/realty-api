@@ -1,9 +1,11 @@
 """Guest and profile-based viewing interests reuse durable lead/outbox storage."""
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from database import get_db
@@ -18,6 +20,17 @@ from utils.limiter import limiter
 from utils.request_security import require_json_mutation
 
 NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache", "Vary": "Cookie, Authorization"}
+
+
+class EditableViewingRequest(HTTPException):
+    """A validated, locked request failed before any lead/outbox write."""
+    def __init__(self, detail):
+        super().__init__(422, detail)
+
+
+def viewing_submission_lock_key(submission_id):
+    # Fixed namespace and signed64 key; a hash collision only refuses a retry.
+    return int.from_bytes(sha256(b"ildr:viewing-request:v1:" + submission_id.bytes).digest()[:8], "big", signed=True)
 
 
 class ViewingInterestRoute(APIRoute):
@@ -40,7 +53,10 @@ class ViewingInterestRoute(APIRoute):
             except RequestValidationError:
                 response = JSONResponse({"detail": "Check the viewing request and contact fields", "safe_to_edit": True}, status_code=422)
             except StarletteHTTPException as error:
-                response = JSONResponse({"detail": error.detail}, status_code=error.status_code, headers=error.headers)
+                payload = {"detail": error.detail}
+                if isinstance(error, EditableViewingRequest):
+                    payload["safe_to_edit"] = True
+                response = JSONResponse(payload, status_code=error.status_code, headers=error.headers)
             except Exception:
                 response = JSONResponse({"detail": "Viewing request could not be confirmed; retry the same request"}, status_code=503)
             response.headers.update(NO_STORE)
@@ -71,6 +87,13 @@ def request_viewing(request: Request, body: ViewingInterestCreate, db: Session =
         user = actual
     if body.contact_source == "profile" and body.profile_user_id != user.id:
         raise HTTPException(409, "Your sign-in changed; refresh before retrying")
+    # Never clear an uncertain UUID while an earlier matching request can still
+    # commit. This nonblocking transaction lock spans lookup, time/contact checks
+    # and the existing atomic lead/outbox commit. Busy callers keep the same UUID.
+    acquired = db.execute(text("SELECT pg_try_advisory_xact_lock(:key)"),
+                          {"key": viewing_submission_lock_key(body.submission_id)}).scalar()
+    if acquired is not True:
+        raise HTTPException(409, "This viewing request is still being processed; retry the same request")
     details = body.details()
     note = body.note or ""
     message = "Viewing request" + ("\nMode: " + body.mode if body.mode else "")
@@ -108,11 +131,11 @@ def request_viewing(request: Request, body: ViewingInterestCreate, db: Session =
             property_id=body.listing_id, submission_id=body.submission_id,
             tracking=body.tracking, viewing_request=details)
     except ValueError:
-        raise HTTPException(422, "Complete your contact details before requesting a viewing") from None
+        raise EditableViewingRequest("Complete your contact details before requesting a viewing") from None
     if body.preferred_at is not None:
         now = datetime.now(timezone.utc)
         if not now < body.preferred_at <= now + timedelta(days=365):
-            raise HTTPException(422, "Choose a future preferred time within one year")
+            raise EditableViewingRequest("Choose a future preferred time within one year")
     try:
         return submit_new_lead(lead, db, user)
     except HTTPException as error:

@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from sqlalchemy import text
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from uuid import UUID, uuid4
@@ -150,9 +152,88 @@ class SignupViewingRequestTests(unittest.TestCase):
         body = self.payload()
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = [f.result(timeout=8) for f in [pool.submit(self.post, body), pool.submit(self.post, body)]]
-        self.assertEqual([r.status_code for r in results], [201, 201], [r.text for r in results])
-        self.assertEqual(results[0].json()["id"], results[1].json()["id"])
+        self.assertIn(201, [r.status_code for r in results], [r.text for r in results])
+        for result in results:
+            self.assertIn(result.status_code, (201, 409), result.text)
+            if result.status_code == 409: self.assertNotIn("safe_to_edit", result.json())
+        recovered = self.post(body); self.assertEqual(recovered.status_code, 201, recovered.text)
+        for result in results:
+            if result.status_code == 201: self.assertEqual(result.json()["id"], recovered.json()["id"])
         self.assertEqual(self.counts(), (1, 7))
+
+    def test_proven_pre_storage_time_and_profile_contact_rejections_can_be_corrected(self):
+        zone = timezone(timedelta(hours=-4))
+        for offset in (timedelta(days=-1), timedelta(days=366)):
+            before = self.counts()
+            body = self.payload(preferred_at=(datetime.now(zone) + offset).isoformat())
+            rejected = self.post(body)
+            self.assertEqual(rejected.status_code, 422, rejected.text)
+            self.assertTrue(rejected.json()["safe_to_edit"])
+            self.assertEqual(rejected.headers["cache-control"], "no-store")
+            self.assertEqual(self.counts(), before)
+            body["preferred_at"] = (datetime.now(zone) + timedelta(days=1)).isoformat()
+            corrected = self.post(body)
+            self.assertEqual(corrected.status_code, 201, corrected.text)
+            self.assertEqual(self.post(body).json()["id"], corrected.json()["id"])
+        with Session(self.engine) as db:
+            user = db.get(User, self.user_ids["buyer"])
+            old = (user.display_name, user.email); user.display_name = ""; db.commit()
+        self.addCleanup(self.restore_profile, old)
+        before = self.counts(); body = self.profile()
+        rejected = self.post(body, headers=self.headers["buyer"])
+        self.assertEqual(rejected.status_code, 422, rejected.text)
+        self.assertTrue(rejected.json()["safe_to_edit"]); self.assertEqual(self.counts(), before)
+        self.restore_profile(old)
+        corrected = self.post(body, headers=self.headers["buyer"])
+        self.assertEqual(corrected.status_code, 201, corrected.text)
+        self.assertEqual(self.counts(), (3, 21))
+
+    def test_same_uuid_inflight_at_preferred_time_boundary_retains_recovery_until_commit(self):
+        base = datetime.now(timezone.utc)
+        expired, holding, release = Event(), Event(), Event()
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                value = base + (timedelta(minutes=1) if expired.is_set() else timedelta())
+                return value.astimezone(tz) if tz else value.replace(tzinfo=None)
+        body = self.payload(preferred_at=(base + timedelta(seconds=30)).astimezone(timezone(timedelta(hours=-4))).isoformat())
+        original = viewing_requests.submit_new_lead
+        def held_submit(lead, db, user):
+            self.assertTrue(db.execute(text("SELECT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid() AND locktype='advisory' AND granted)" )).scalar())
+            holding.set()
+            self.assertTrue(release.wait(10), "bounded held pre-commit request")
+            return original(lead, db, user)
+        with patch.object(viewing_requests, "datetime", Clock), patch.object(viewing_requests, "submit_new_lead", side_effect=held_submit):
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                first_future = pool.submit(self.post, body)
+                try:
+                    self.assertTrue(holding.wait(5), "first request passes time check and holds actual transaction lock")
+                    expired.set()
+                    duplicate = self.post(body)
+                    self.assertEqual(duplicate.status_code, 409, duplicate.text)
+                    self.assertNotIn("safe_to_edit", duplicate.json())
+                    self.assertEqual(self.counts(), (0, 0))
+                finally:
+                    release.set()
+                first = first_future.result(timeout=20)
+                self.assertEqual(first.status_code, 201, first.text)
+            retry = self.post(body)
+            self.assertEqual(retry.status_code, 201, retry.text)
+            self.assertEqual(retry.json()["id"], first.json()["id"])
+            self.assertNotIn("safe_to_edit", retry.json())
+        self.assertEqual(self.counts(), (1, 7))
+        # Even an HTTP422 after an actual commit must retain the uncertain UUID.
+        ambiguous = self.payload()
+        def committed_then_422(lead, db, user):
+            original(lead, db, user)
+            raise viewing_requests.HTTPException(422, "Synthetic response failure after commit")
+        with patch.object(viewing_requests, "submit_new_lead", side_effect=committed_then_422):
+            response = self.post(ambiguous)
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertNotIn("safe_to_edit", response.json())
+        recovered = self.post(ambiguous)
+        self.assertEqual(recovered.status_code, 201, recovered.text)
+        self.assertEqual(self.counts(), (2, 14))
 
     def test_assigned_buyer_stays_with_approved_agent_and_never_routes_contact_to_other_listing_agent(self):
         with Session(self.engine) as db:
