@@ -240,6 +240,30 @@
         3,
         3
       ]
+    },
+    "cabarete-resale-worked-case": {
+      "correct": [
+        1,
+        2,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-admin-platform-workflow": {
+      "correct": [
+        2,
+        0,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
     }
   }
 }
