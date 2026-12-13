@@ -1,0 +1,164 @@
+{
+  "status": "SOURCE_ONLY_SINGLE_RETAINED_SCHEMA_COLD_ROLLBACK_CASE_NO_RUNTIME",
+  "ref": "codex-ci-backend-443-retained-schema-rollback-v2-20261212",
+  "operations_parent": "1767fc862ad013b677a4e6190e5f816d60cb44a7",
+  "operations_parent_tree": "5883d9a532ca70b66ea236c9dbfc828c3ea6ba52",
+  "inherited_paths": 515,
+  "total_paths": 522,
+  "new_paths": [
+    "ci/retained-schema-rollback-native-20261212/PLAN.json",
+    "ci/retained-schema-rollback-native-20261212/source-manifest.json",
+    "ci/retained-schema-rollback-native-20261212/verify-source.py",
+    "ci/retained-schema-rollback-native-20261212/run-hosted.sh",
+    "ci/retained-schema-rollback-native-20261212/worker.py",
+    "ci/retained-schema-rollback-native-20261212/check-result.py",
+    ".github/workflows/retained-schema-rollback-native-20261212.yml"
+  ],
+  "sources": {
+    "production": {
+      "commit": "4437dff3d1ab796105784d194488b971bba7194b",
+      "tree": "8da46baa6423bd146bda477ab7a029c4093516c7",
+      "parents": [
+        "e4d1c21883557ea743e427d588e7e194bb6dd961"
+      ],
+      "path_count": 360
+    },
+    "application": {
+      "commit": "d7bd18786f48c203bbb3a5afd1687b9616d9bd60",
+      "tree": "9339d613385e9923d4bc1584fc07c19d6852ef2f",
+      "parents": [
+        "3afcc88734af2c12aa0b41afd870e980c8c0232d"
+      ],
+      "path_count": 422
+    },
+    "fallback": {
+      "commit": "1e85ef2ecfe148ca90149027375d50c6e498bcf2",
+      "tree": "6d617a58f4f977cd99e4a7102e9e2864962aad75",
+      "parents": [
+        "4437dff3d1ab796105784d194488b971bba7194b"
+      ],
+      "path_count": 365
+    }
+  },
+  "manifest_sha256": "4ed8ec42a1a9396d8d2ca1bcf8499116c8bd1182c83bdcd222fc41b0b56c4e8b",
+  "production_schema_input_count": 131,
+  "accepted_constructor_schema_source": "8957b18520d15dac503e0e4a5ce4b2455135d601",
+  "migrations": [
+    {
+      "file": "alembic/versions/d8f4c2a91e67_private_native_inbox.py",
+      "revision": "d8f4c2a91e67",
+      "down_revision": "c4e2a7319b60",
+      "bytes": 15962,
+      "sha256": "efdf5c4e83dae143b29cf2735d0f3be610dc57265b495e0abb2c743c21dd1e2e"
+    },
+    {
+      "file": "alembic/versions/e8b5a3d1f907_private_profile_visuals.py",
+      "revision": "e8b5a3d1f907",
+      "down_revision": "d8f4c2a91e67",
+      "bytes": 4858,
+      "sha256": "b3f6560e24bca7134731e765a484ab8496f5d90a925b166e9cd575ed4fb6a799"
+    },
+    {
+      "file": "alembic/versions/f7a9c3e2d114_private_assignment_notifications.py",
+      "revision": "f7a9c3e2d114",
+      "down_revision": "e8b5a3d1f907",
+      "bytes": 7885,
+      "sha256": "6cbdd85c7b6fe9b63c55818591f5803513942df85ffad3925691133e60acabd9"
+    },
+    {
+      "file": "alembic/versions/f8b2d4e6a109_private_internal_assistant_actions.py",
+      "revision": "f8b2d4e6a109",
+      "down_revision": "f7a9c3e2d114",
+      "bytes": 4520,
+      "sha256": "c78182d532f2b50267409867c19c3e6723be04ddb81c74800f1ccbfd8e1400c0"
+    },
+    {
+      "file": "alembic/versions/fb12c7d8e111_signup_interests_and_viewing_requests.py",
+      "revision": "fb12c7d8e111",
+      "down_revision": "f8b2d4e6a109",
+      "bytes": 2137,
+      "sha256": "bdfeccb4171946ac4a6249f1d205d77ef796e62d710380bd87bb49d81b285ac2"
+    }
+  ],
+  "case": "test_old443_business_with_retained_five_migrations_cold_start_keeps_populated109_fb12_exact",
+  "total_cases": 1,
+  "helper_pins": {
+    "ci/assignment-notifications-native/verify.py": "3241db2946da0f331fe1b8beb3f256ba8e1911a50384166a7a9f59ee00c1519e",
+    "ci/assignment-notifications-native/PLAN.json": "4a5bc624072da4c10661a48c420a2696f25cf24f877aa67ca3f84822b1117a6e",
+    "ci/internal-assistant-actions-native-20261207/verify.py": "2c9d51e2f72e02c7cc64fb344e207cd53d6d27cdb3b70dd1032d94583e15c982",
+    "ci/internal-assistant-actions-native-20261207/PLAN.json": "b7feb5e7ab05a661cb702fe15ef145f46d075488b66ef1544062d54bcb2d73e4",
+    "ci/social-groups-native/catalog.py": "5869dcbd30dc659a649fc6c2bbbe2de1337904ef11e4b91d6ad1992ef7ea9c2f",
+    "ci/social-groups-native/records.py": "bffdf8900f286079807ba43e8db5c09160caaf139b1e934449b90e577c1cb5cf"
+  },
+  "runtime": {
+    "python_digest": "sha256:673719e071ecf27434fd2635bbd8d00f49f4fdd81f243143438a42ced8bedf60",
+    "postgres_image": "docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409",
+    "dockerfile_sha256": "e546d8c5668b87ef28e604107bbb330e6f4b3873cf0208b4d24ca378bd0851f9",
+    "dependency_commit": "01695530df670a94ac28f8b3bf36cc34b5b7a942",
+    "dependency_tree": "e88ea0c57f9fac39545322532a5992d5a2927676",
+    "recipe_commit": "c193a925ba57ea2d67ea48c44e5262817885c8a2",
+    "recipe_tree": "10edb138fba1d201e66042d25ba022313b300cc2",
+    "pydantic": "2.8.0",
+    "client_memory_MiB": 1536,
+    "client_pids": 192,
+    "client_tmpfs_MiB": 128,
+    "postgres_memory_MiB": 768,
+    "postgres_pids": 96,
+    "postgres_tmpfs_MiB": 384,
+    "phase_seconds": 900,
+    "workflow_minutes": 40,
+    "all_clients_readonly_capdrop_all": true,
+    "postgres_initialization_exception": "Same inherited pinned loopback initializer; no read-only root/cap-dropALL claimed for PG.",
+    "httpx": "0.27.0"
+  },
+  "expected_seed": {
+    "users": 4,
+    "leads": 3,
+    "owner_contacts": 82,
+    "contacts": 85,
+    "sources": 86,
+    "hidden_profiles": 46,
+    "accepted_jobs": 9,
+    "worker_rows": 1,
+    "cms_version": 7,
+    "floorplan_rows": 2
+  },
+  "new_tables": [
+    "assignment_email_jobs",
+    "assignment_events",
+    "inbox_audit",
+    "inbox_blocks",
+    "inbox_commands",
+    "inbox_conversations",
+    "inbox_entries",
+    "inbox_preferences",
+    "inbox_read_states",
+    "internal_assistant_actions"
+  ],
+  "expected_sentinels": {
+    "private_tables_nonempty": 10,
+    "private_rows": 10,
+    "users_with_interests": 2,
+    "pending_with_interests": 1,
+    "viewing_leads": 1,
+    "selected_visual_profiles": 1,
+    "profile_media": 2,
+    "accepted_assignment_jobs": 1,
+    "pending_assistant_actions": 1
+  },
+  "scope": "One new rollback seam. Both cold modes execute actualfallback bootstrap+Alembic first, then explicitly import the old trade model to verify the complete98 mapped registry;98 is not a bootstrap-preload claim. Fixture construct alone adds acceptedoriginalseed plusnewnondefaultfields/privatejournalrows. Coldsecondfallback actualbootstrap+alembic head mustbeexactall109rows/catalog/security/sequence noop.",
+  "not_replayed": [
+    "old53assignment",
+    "old33assistant",
+    "signup/viewing14",
+    "migration7",
+    "composedoldcase",
+    "Node/TSC/browser/PDF"
+  ],
+  "retained_actual_credits": {
+    "composed_migration_run": 49039033421,
+    "old_to_current_heads": "c4/99\u2192fb12/109 passed independently; not rerun as a test case"
+  },
+  "claim_boundary": "Actualbootstrap/Alembic cold compatibility and retained109state only. No main/lifespan/Uvicorn/HTTP/business-write/provider/liveDB/production/restore claim. This is emergencyfallback metadata compatibility, not all-newfeature availability onoldcode.",
+  "source_freeze_firstpush_rules": "Root+independentreviewbeforefirstpush. Fallbacksource365mustbeavailableexactcommitbeforeopsfreshbranchdispatch; no override/refrewrite/security/providerchange."
+}
