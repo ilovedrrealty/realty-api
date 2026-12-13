@@ -6,10 +6,11 @@ import json
 import re
 from uuid import uuid4
 
+from pydantic import ValidationError
 from sqlalchemy import func, or_, select, text
 
 from models.trade_contact import TradeContact, TradeContactSource
-from schemas.trade_contacts import TradeContactImportResult
+from schemas.trade_contacts import TradeContactImportResult, TradeContactSourceRow
 from utils.directory_geo import contact_reference_expression, map_summary
 
 
@@ -211,6 +212,37 @@ def contact_detail(db, contact_id):
         return None
     identifier, details, count = row
     return dict(details, id=identifier, source_count=count)
+
+
+class SourceHistoryUnavailable(ValueError):
+    """Stored evidence could not be projected safely; do not echo its contents."""
+
+
+def contact_sources(db, contact_id, *, limit=20, offset=0):
+    source_count = (select(func.count()).select_from(TradeContactSource)
+                    .where(TradeContactSource.contact_id == TradeContact.id).scalar_subquery())
+    contact = db.execute(select(TradeContact.id, source_count)
+                          .where(TradeContact.id == contact_id)).first()
+    if contact is None:
+        return None
+    identifier, total = contact
+    rows = db.scalars(select(TradeContactSource)
+                       .where(TradeContactSource.contact_id == contact_id)
+                       .order_by(TradeContactSource.evidence["verified_on"].astext.desc().nulls_last(),
+                                 TradeContactSource.created_at.desc(), TradeContactSource.id.asc())
+                       .limit(limit).offset(offset)).all()
+    items = []
+    for row in rows:
+        if not isinstance(row.evidence, dict):
+            raise SourceHistoryUnavailable()
+        try:
+            # Copy the JSON projection. Neither the stored observation nor the
+            # merged contact portfolio is modified by this read endpoint.
+            items.append(TradeContactSourceRow.model_validate({**row.evidence, "id": row.id,
+                          "created_at": row.created_at, "updated_at": row.updated_at}))
+        except ValidationError as error:
+            raise SourceHistoryUnavailable() from error
+    return {"contact_id": identifier, "items": items, "total": total, "limit": limit, "offset": offset}
 
 
 def directory_map(db, **values):

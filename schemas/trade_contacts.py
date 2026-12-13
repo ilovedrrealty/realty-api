@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictBool, StringConstraints, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, StrictBool, StringConstraints, field_validator
 
 
 Name = Annotated[str, StringConstraints(min_length=1, max_length=240)]
@@ -68,6 +68,33 @@ class TradeContactRow(TradeContactEntry):
 class TradeContactList(BaseModel):
     items: list[TradeContactRow]
     total: int
+
+
+class TradeContactSourceRow(TradeContactEntry):
+    """One stored observation; internal identity keys are never projected."""
+
+    id: UUID
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+    @field_validator("source_url", "website", mode="before")
+    @classmethod
+    def safe_history_url(cls, value: str | None) -> str | None:
+        # Keep legitimate historical HTTP evidence readable. The existing
+        # business-entry validator already excludes credentials/invalid hosts.
+        if isinstance(value, str) and any(ord(char) < 33 or ord(char) == 127 for char in value):
+            raise ValueError("Source URL contains control characters")
+        return value
+
+
+class TradeContactSourceList(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    contact_id: UUID
+    items: list[TradeContactSourceRow]
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1, le=100)
+    offset: int = Field(ge=0, le=1_000_000)
 
 
 class TradeContactImport(BaseModel):

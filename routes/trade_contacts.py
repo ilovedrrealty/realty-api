@@ -14,7 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from config import settings
 from database import get_db
 from models.user import User
-from schemas.trade_contacts import TradeContactImport, TradeContactImportResult, TradeContactList, TradeContactRow
+from schemas.trade_contacts import TradeContactImport, TradeContactImportResult, TradeContactList, TradeContactRow, TradeContactSourceList
 from schemas.trade_contact_files import ContactFileMapping, ContactFileTable, ContactFilterOptions, ContactMappingPreview
 from schemas.directory_maps import DirectoryMapSummary, LocationStatus
 from utils.directory_geo import AREA_KEYS
@@ -124,6 +124,21 @@ def contact_detail(contact_id: UUID, admin: Admin, db: Database):
     if contact is None:
         raise HTTPException(404, "Contact not found")
     return contact
+
+
+@router.get("/{contact_id}/sources", response_model=TradeContactSourceList)
+def contact_sources(
+    contact_id: UUID, admin: Admin, db: Database,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0, le=1000000)] = 0,
+):
+    try:
+        result = directory.contact_sources(db, contact_id, limit=limit, offset=offset)
+    except directory.SourceHistoryUnavailable:
+        raise HTTPException(503, "Source history is temporarily unavailable. Existing evidence has not been changed.") from None
+    if result is None:
+        raise HTTPException(404, "Contact not found")
+    return result
 
 
 @router.post("/preview-file", response_model=ContactFileTable)
