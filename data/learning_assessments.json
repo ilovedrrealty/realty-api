@@ -1,0 +1,245 @@
+{
+  "version": "dr-learning-2026-12-13-v1",
+  "lessons": {
+    "dr-foundations": {
+      "correct": [
+        2,
+        1,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-service-marketing": {
+      "correct": [
+        1,
+        0,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-title-due-diligence": {
+      "correct": [
+        0,
+        2,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-land-survey-planning": {
+      "correct": [
+        1,
+        1,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-inspection-development": {
+      "correct": [
+        0,
+        0,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-offers-closing": {
+      "correct": [
+        0,
+        1,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-tax-incentives": {
+      "correct": [
+        2,
+        1,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-financing-investment": {
+      "correct": [
+        2,
+        0,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-condominium": {
+      "correct": [
+        2,
+        1,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-rentals-current-law": {
+      "correct": [
+        0,
+        2,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-aml-payment-integrity": {
+      "correct": [
+        2,
+        1,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-property-operations": {
+      "correct": [
+        1,
+        2,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-realtor-fieldwork": {
+      "correct": [
+        0,
+        0,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-buyer-roadmap": {
+      "correct": [
+        2,
+        0,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-seller-readiness": {
+      "correct": [
+        1,
+        0,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-investor-underwriting": {
+      "correct": [
+        0,
+        2,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-renter-search-move": {
+      "correct": [
+        0,
+        2,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-landlord-operating": {
+      "correct": [
+        0,
+        0,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-property-manager-system": {
+      "correct": [
+        1,
+        0,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "role-professional-delivery": {
+      "correct": [
+        2,
+        2,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    }
+  }
+}
