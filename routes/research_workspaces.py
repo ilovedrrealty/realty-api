@@ -14,6 +14,7 @@ from models.user import User
 from schemas.research_workspace import ResearchData, SaveResearchData, ResearchSummary, ResearchDetail
 from utils.auth import get_current_user
 from utils.limiter import limiter
+from utils.learning_storage import ordinary_research_filter
 
 NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 
@@ -52,7 +53,8 @@ router = APIRouter(prefix="/research-workspaces", tags=["research"], route_class
 
 
 def own(db, user, workspace_id, lock=False):
-    query = db.query(ResearchWorkspace).filter(ResearchWorkspace.id == workspace_id, ResearchWorkspace.user_id == user.id)
+    query = db.query(ResearchWorkspace).filter(ResearchWorkspace.id == workspace_id, ResearchWorkspace.user_id == user.id,
+                                               ordinary_research_filter(user.id))
     row = (query.with_for_update() if lock else query).first()
     if row is None:
         raise HTTPException(404, "Research workspace not found")
@@ -61,7 +63,7 @@ def own(db, user, workspace_id, lock=False):
 
 @router.get("", response_model=list[ResearchSummary])
 def list_workspaces(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return db.query(ResearchWorkspace).filter(ResearchWorkspace.user_id == user.id).order_by(ResearchWorkspace.updated_at.desc(), ResearchWorkspace.id).limit(100).all()
+    return db.query(ResearchWorkspace).filter(ResearchWorkspace.user_id == user.id, ordinary_research_filter(user.id)).order_by(ResearchWorkspace.updated_at.desc(), ResearchWorkspace.id).limit(100).all()
 
 
 @router.get("/{workspace_id}", response_model=ResearchDetail)
@@ -74,7 +76,7 @@ def get_workspace(workspace_id: UUID, user: User = Depends(get_current_user), db
 def create_workspace(request: Request, response: Response, body: ResearchData, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     # Serialize creates per account so the bounded list cannot hide extra records.
     db.query(User).filter(User.id == user.id).with_for_update().one()
-    if db.query(ResearchWorkspace).filter(ResearchWorkspace.user_id == user.id).count() >= 100:
+    if db.query(ResearchWorkspace).filter(ResearchWorkspace.user_id == user.id, ordinary_research_filter(user.id)).count() >= 100:
         raise HTTPException(409, "This account has reached the 100 saved-workspace limit")
     row = ResearchWorkspace(user_id=user.id, title=body.title, data=body.model_dump(mode="json"))
     db.add(row)
