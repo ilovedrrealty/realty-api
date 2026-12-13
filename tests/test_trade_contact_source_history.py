@@ -244,7 +244,7 @@ class TradeContactSourceHistoryTests(unittest.TestCase):
             self.evidence(source_key="PRIVATE-STORED-EVIDENCE"),
             self.evidence(source_url="https://user:PRIVATE-STORED-EVIDENCE@example.org"),
             self.evidence(source_url=" https://example.org/PRIVATE-STORED-EVIDENCE"),
-            self.evidence(source_url="https://example.org/PRIVATE\x00-STORED-EVIDENCE"),
+            self.evidence(source_url="https://example.org/PRIVATE\x01-STORED-EVIDENCE"),
             self.evidence(source_details={"note": "PRIVATE-STORED-EVIDENCE" + "x" * 1000})]
         for evidence in bad_rows:
             with self.subTest(evidence_type=type(evidence).__name__):
