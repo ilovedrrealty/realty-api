@@ -34,6 +34,7 @@ from utils.listing_search import (normalized_location, normalized_location_colum
     spatially_usable, spatial_membership)
 from utils.location_quality import public_location, public_coordinate_expression, stage_location_change
 from utils.search_geometry import INVALID_SHAPE, Polygon, Radius, parse_shape
+from utils.listing_dimensions import INVALID_DIMENSIONS, ListingDimensions, parse_listing_dimensions
 from utils import listing_room_tour as room_tour
 from services import listing_performance
 from services import listing_writes
@@ -118,6 +119,7 @@ def _apply_listing_filters(
     locations: Optional[List[str]] = None,
     types: Optional[List[str]] = None,
     search_price=None,
+    dimensions: ListingDimensions | None = None,
 ):
     """Shared by the item query, the total count, and the aggregate (median/avg)
     queries so they can never drift out of sync with each other."""
@@ -136,6 +138,15 @@ def _apply_listing_filters(
         query = query.filter(normalized_location_column().like(f"%{escape_like(normalized_location(region))}%", escape="\\"))
     if beds is not None:
         query = query.filter(Listing.bedrooms >= beds)
+    if dimensions is not None:
+        if dimensions.baths is not None:
+            query = query.filter(Listing.bathrooms >= dimensions.baths)
+        if dimensions.min_area is not None or dimensions.max_area is not None:
+            query = query.filter(Listing.area_sqft.is_not(None), Listing.area_sqft > 0)
+            if dimensions.min_area is not None:
+                query = query.filter(Listing.area_sqft >= dimensions.square_feet(dimensions.min_area))
+            if dimensions.max_area is not None:
+                query = query.filter(Listing.area_sqft <= dimensions.square_feet(dimensions.max_area))
     if min_roi:
         query = query.filter(Listing.roi >= min_roi)
     if search_price is not None:
@@ -183,6 +194,22 @@ def _restrict_to_shape(base, shape):
     return base.filter(usable, spatial_membership(shape)), excluded
 
 
+def _listing_dimensions(
+    request: Request,
+    baths: Optional[str] = Query(None, description="Minimum bathrooms, 0..99.5 in half-bath steps"),
+    min_area: Optional[str] = Query(None, description="Minimum living area, 0..2e9 with at most 8 decimal places"),
+    max_area: Optional[str] = Query(None, description="Maximum living area, 0..2e9 with at most 8 decimal places"),
+    area_unit: str = Query("m2", description="Living-area unit: m2 or sqft"),
+) -> ListingDimensions:
+    # Read all occurrences rather than silently accepting the last duplicate.
+    # Query arguments document the public fields; the shared parser validates
+    # their full raw multimap before either endpoint opens its listing query.
+    try:
+        return parse_listing_dimensions(request.query_params.multi_items())
+    except ValueError:
+        raise HTTPException(422, INVALID_DIMENSIONS, headers={"Cache-Control": "no-store"}) from None
+
+
 @router.get("", response_model=PublicListingPageResponse)
 def get_active_listings(
     response: Response,
@@ -204,6 +231,7 @@ def get_active_listings(
     sort: str = Query("new"),
     exclude_ids: Optional[List[UUID]] = Query(None),
     include_aggregates: bool = Query(True),
+    dimensions: ListingDimensions = Depends(_listing_dimensions),
     shape: Radius | Polygon | None = Depends(_spatial_shape),
     db: Session = Depends(get_db),
 ):
@@ -212,7 +240,7 @@ def get_active_listings(
     base = _apply_listing_filters(
         db.query(Listing), purpose=purpose, type=type, region=region,
         min_price=min_price, max_price=max_price, beds=beds, min_roi=min_roi, features=features,
-        locations=locations, types=types, search_price=search_price,
+        locations=locations, types=types, search_price=search_price, dimensions=dimensions,
     )
     if exclude_ids:
         base = base.filter(~Listing.id.in_(exclude_ids))
@@ -277,6 +305,7 @@ def get_listing_map(
     north: Optional[float] = Query(None, ge=-90, le=90, allow_inf_nan=False),
     west: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
     east: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
+    dimensions: ListingDimensions = Depends(_listing_dimensions),
     shape: Radius | Polygon | None = Depends(_spatial_shape),
     db: Session = Depends(get_db),
 ):
@@ -294,7 +323,7 @@ def get_listing_map(
     search_price = search_price_expression(price_currency, usd_to_dop, rental_period, purpose) if price_currency else None
     base = _apply_listing_filters(db.query(Listing.id), purpose=purpose, type=type, region=region,
         min_price=min_price, max_price=max_price, beds=beds, min_roi=min_roi, features=features,
-        locations=locations, types=types, search_price=search_price)
+        locations=locations, types=types, search_price=search_price, dimensions=dimensions)
     base = base.outerjoin(ListingLocationReview, ListingLocationReview.listing_id == Listing.id)
     if exclude_ids:
         base = base.filter(~Listing.id.in_(exclude_ids))
