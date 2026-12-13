@@ -1,0 +1,72 @@
+name: Current social and professional Dashboard visuals
+on:
+  push:
+    branches: [codex-ci-social-professional-visuals-v5-20261212]
+permissions:
+  contents: read
+concurrency:
+  group: social-professional-visuals-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  visual:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' && github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false && github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 &&
+      github.event.after == github.sha && github.workflow_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Read exact reviewed visual operations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: build-ops
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact integrated visual frontend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilovedrrealty/iLoveDRRealty
+          ref: 922e1ac5ee9d4eb4770cd2066c6b130046011fe5
+          path: frontend-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Rebuild current Dashboard assets and inspect remaining synthetic views
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$GITHUB_WORKSPACE/build-ops/ci/social-professional-visuals-20261212/run-frontend.sh"
+          bash --noprofile --norc -n "$runner"
+          exec bash --noprofile --norc "$runner" "$GITHUB_WORKSPACE/build-ops" "$GITHUB_WORKSPACE/frontend-source"
+      - name: Check all24 synthetic PNG views before upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -S -B "$GITHUB_WORKSPACE/build-ops/ci/social-professional-visuals-20261212/artifact-guard.py" "$RUNNER_TEMP/ildr-profile-visual-evidence-$GITHUB_RUN_ID"
+      - name: Preserve synthetic desktop mobile ENES images for human review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-social-professional-views-${{ github.run_id }}
+          path: ${{ runner.temp }}/ildr-profile-visual-evidence-${{ github.run_id }}/*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 6
+          include-hidden-files: false
+      - name: Guard one synthetic failure image and partial artifact budget
+        if: failure()
+        id: failure_image_guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -S -B "$GITHUB_WORKSPACE/build-ops/ci/social-professional-visuals-20261212/artifact-guard.py" "$RUNNER_TEMP/ildr-profile-visual-evidence-$GITHUB_RUN_ID" failure
+      - name: Preserve only the fixed synthetic failure viewport
+        if: failure() && steps.failure_image_guard.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-profile-failure-${{ github.run_id }}
+          path: ${{ runner.temp }}/ildr-profile-visual-evidence-${{ github.run_id }}/failure-profile.png
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 6
+          include-hidden-files: false
