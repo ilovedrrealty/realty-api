@@ -1,0 +1,204 @@
+{
+  "status": "FROZEN_V4_SOURCE_ONLY_EXACT_UNREAD_API_EDIT_WAIT_DIAGNOSTICS_SYNTHETIC_FAILURE_IMAGE_AND_BUILD_FONT_FACTS",
+  "ready_for_root_review": true,
+  "ref": "codex-ci-social-professional-visuals-v4-20261212",
+  "parent": "1767fc862ad013b677a4e6190e5f816d60cb44a7",
+  "parent_tree": "5883d9a532ca70b66ea236c9dbfc828c3ea6ba52",
+  "new_paths": [
+    "ci/social-professional-visuals-20261212/PLAN.json",
+    "ci/social-professional-visuals-20261212/source-manifest.json",
+    "ci/social-professional-visuals-20261212/verify-source.py",
+    "ci/social-professional-visuals-20261212/run-frontend.sh",
+    "ci/social-professional-visuals-20261212/prepare-assets.py",
+    "ci/social-professional-visuals-20261212/fixture-data.json",
+    "ci/social-professional-visuals-20261212/serve-fixture.mjs",
+    "ci/social-professional-visuals-20261212/run-browser.mjs",
+    "ci/social-professional-visuals-20261212/result.py",
+    "ci/social-professional-visuals-20261212/artifact-guard.py",
+    ".github/workflows/social-professional-visuals-20261212.yml"
+  ],
+  "frontend": {
+    "commit": "560cf23c9344aed7fb31d754bfd5ab91d255693e",
+    "tree": "6669a50d0a291189e80b9b3037fa155c71c6d080",
+    "parents": [
+      "57795f94aa31a2cf378c58e36f05a086bd645311"
+    ],
+    "paths": 685
+  },
+  "source_manifest_sha256": "e1ebde9952e6cc0c2c87ab5fb7970afbc4382bd4e0f471b921581b16fe9e5084",
+  "affected_tests": [
+    {
+      "path": "tests/property-network-ui.test.cjs",
+      "bytes": 114336,
+      "sha256": "9e7e11127646d0c3aa38596ccecd97bffb425178cc9e702904e2a5c644417093",
+      "count": 52,
+      "names": [
+        "profile customization deliberately uploads both private pictures, previews locally and saves the exact versioned choices",
+        "profile picture removal is an explicit null choice and uncertain saves cannot automatically resend",
+        "profile picture upload serializes choices and aborts an unmounted selection without saving",
+        "current profile upload denial immediately removes cached identity, draft, work and private images",
+        "profile work is on demand and shared history preserves actual contributor, correction and authorized workspace links",
+        "profile visual callbacks do not refetch on editor rerender and canceled old pictures cannot deny a new target",
+        "chosen wall and comment author pictures are secondary private reads whose withdrawal leaves authorized content visible",
+        "actual group post and comment keep group aliases when secondary chosen pictures are withdrawn",
+        "profile work and selected-media denial clear the whole current profile while read-only views expose no editor",
+        "custody sender sees exact offered fields, active-work blockers and explicit review",
+        "custody recipient sees no fields before acceptance and only exact current fields after GET",
+        "a history draft uses one live same-source project and only explicitly reviewed entries",
+        "a recipient sees summaries only after explicit acceptance and loses them when access closes",
+        "actual member editor starts private, creates nothing on read, and saves only deliberate visibility changes",
+        "actual member profile sibling identities stay unique and stable across refresh and permission changes, and remount for a different target",
+        "actual group workspace sibling identities stay unique across tabs, refresh and permissions, and reset for a different actor or group",
+        "actual project controls follow server capabilities rather than a selected workspace",
+        "actual service history displays authorized work and server progress without leaking unrelated fixture fields",
+        "actual composer preserves exact pending submission on uncertainty and never reports message delivery",
+        "actual comments preserve parent-photo context, guard context changes and refuse foreign photo ids",
+        "actual private photo consumer uses authorized blob bytes and revokes its object URL",
+        "actual wall owner sees pending approval status and only a deliberate approve action changes it",
+        "actual read-only comment consumer exposes no composer and Spanish UI resolves its actual copy",
+        "another participant timeline/comment and milestone ratio refresh without losing open drafts",
+        "mounted English and Spanish comments show last-check/stale copy and pause offline or hidden",
+        "fresh permission denial clears project content and releases private photo object URLs",
+        "transient background timeline errors retain entries and unsent nested comment drafts",
+        "separate keyed timeline entries keep independent comment drafts when reordered and another entry arrives",
+        "actual bilingual private registration keeps uncertain fields and UUID and resolves only by an explicit read",
+        "actual explicit private property retry reuses the original payload after a not-found result check",
+        "actual registry conflict clears previous results but retains a locked draft until an explicit actual refresh",
+        "actual archive retains authorized history and removes new-project controls without claiming deletion",
+        "actual registry permission loss removes private details, draft fields and history",
+        "actual buyer navigation opens only its capability-authorized private property form",
+        "actual buyer project form selects private property without managed-listing reads and resolves uncertainty explicitly",
+        "actual project source switching drops the listing reference and submits only the selected private source",
+        "actual private-project participants read scoped history without fetching full registry records",
+        "actual property list refresh preserves an open draft, pauses hidden reads and clears it on permission loss",
+        "actual late project-create result cannot navigate after registry permission was revoked",
+        "actual service self-consent is default-off and saves only explicit own preferences in EN and ES",
+        "actual preference polling keeps a dirty alias and requires explicit current-version review",
+        "actual buyer request composer previews exact recipients and never shares its private source dossier",
+        "actual provider thread follows received capabilities and never fetches a registry or competitor record",
+        "actual quote draft retains amount and original versions when newer terms arrive",
+        "actual owner-counter withdrawal is shown only by the caller-specific server capability",
+        "actual award previews deliberately shared project scope and creates nothing before explicit acknowledgement",
+        "actual unknown service outcome requires a separate authorized read before explicit identical retry",
+        "actual access loss aborts a pending service action and ignores its late successful result",
+        "actual prior terms display real immutable revisions through only the selected own thread reader",
+        "actual service409 hides old results while preserving the frozen attempt and quote draft for explicit review",
+        "actual pasted invalid service input stays editable without transport and can be corrected explicitly",
+        "actual post-transport service response-contract failure stays frozen with its exact original body and key"
+      ]
+    },
+    {
+      "path": "tests/professionals-google-links.test.cjs",
+      "bytes": 12974,
+      "sha256": "5e142d239e4c584937037fe1152d0d51c5472b298abb7431acbc12809dcf1f82",
+      "count": 9,
+      "names": [
+        "Google links accept genuine place search CID and official share forms without rewriting the destination",
+        "foreign hosts credentials keys fragments and misleading Google redirects cannot become profile links",
+        "manual map URL remains opaque while API keyed HTML duplicate and foreign embeds are refused",
+        "old drafts keep blank optional links and Google fields do not grant consent or create review claims",
+        "owner and Admin API callers preserve explicit CAS drafts without submitting approving or creating accounts",
+        "actual Google component has no initial frame and loads only on click with a permanent safe profile fallback",
+        "map source changes invalid profiles and real frame error signals remove the frame without losing the fallback",
+        "Preview remounts Google state for another profile approval or source and never manufactures rating markup",
+        "Admin and owner share bounded optional fields and matching EN ES guidance"
+      ]
+    }
+  ],
+  "affected_test_count": 61,
+  "scope": "ExactFE560 DashboardstrictTSC and61existingaffectedtests retainedactualV1;V2freshViteassetbuild andremainingfiniteownedJSON/browserdesktopmobileENESvisualdiagnostics only;noPG/native/provider/main/liveauthclaim.",
+  "viewports": [
+    390,
+    1280
+  ],
+  "viewport_height": 900,
+  "locales": [
+    "en",
+    "es"
+  ],
+  "expected_contexts": 4,
+  "expected_scenarios": 13,
+  "expected_cases": 8,
+  "expected_png": 24,
+  "screenshot_states": [
+    "own-social",
+    "member-social",
+    "professional-directory",
+    "professional-complete",
+    "professional-sparse",
+    "professional-owner"
+  ],
+  "limits": {
+    "file_bytes": 5242880,
+    "total_artifact_bytes": 20971520,
+    "retention_days": 1,
+    "browser_seconds": 390,
+    "browser_container_seconds": 420,
+    "browser_memory_MiB": 2048,
+    "fixture_memory_MiB": 192,
+    "node_memory_MiB": 8192,
+    "pids": 256,
+    "cpus": 2,
+    "diagnostic_bytes": 131072,
+    "network": "installonlybridge;fixtureisolatednone;browserownedfixtureloopbacknamespace;buildtestnone"
+  },
+  "contracts": {
+    "professional": {
+      "path": "outputs/professional-profile-visuals-20261212/HOSTED-VISUAL-CONTRACT-AND-SCENARIOS.json",
+      "sha256": "f73d2a08f6810092badbec787d641c2cbe2ff67897702dbc30c20cefaf3edc0e"
+    },
+    "social": {
+      "path": "outputs/social-profile-visuals-20261212/CONTRACT-MAP.json",
+      "sha256": "ba6aaed6bb6e69010eee91f504416402ee3be1df393faebbdc38741813eb04c9"
+    }
+  },
+  "proof_boundary": "SyntheticUItransport andlayoutproofonly,notserverrole/DDL/recovery/production/browserdeviceacceptance. RootmustinspectactualPNGbeforevisualpass.",
+  "non_replayed": [
+    "oldbackend53",
+    "oldassistant33",
+    "signup14",
+    "migration7",
+    "full549",
+    "Nextlandingbuild",
+    "otherunchangedtests"
+  ],
+  "source_reviewed_parent_app": "57795f94aa31a2cf378c58e36f05a086bd645311",
+  "all_appsource_exact_parent": true,
+  "screenshots": "Own/member social PNGs capture boundedfullPage includingprimaryhero/tabs/sidebar plusdraftpreview/projects;otherfourprofessionalstatesviewport900. SocialPNGheight900..16000;all5MiB/file20MiBtotalcapsunchanged.",
+  "v2_scope": {
+    "actual_v1_run": 49041358612,
+    "actual_v1_job": 150848292114,
+    "credits": "ExactFE560 all61affectedtests andDashboardstrictTSC passed;preservedapp/test/manifestfiles,noreplay. FreshVitebuildneededforownedbrowserassets.",
+    "source_known_gap": "ExactGEThttps://accounts.google.com/gsi/client recognizedstillaborted;notprovenTIMEOUTcause.",
+    "diagnostics": "Fixedinitialwaitmarkers;failureonly2.5s/64KiBknownDOMbooleans/counts/imagekindsandloadstates,finitefixtureAPIoutcomecensus,max60requestkind/status/errorfacts. No rawURL/query/header/cookie/body/password/inputvalue orblobgrant. Projectionbudget60KiB reserves4KiB forfixedfailure-recordframing under64KiBtotal.",
+    "preserved": "All4contexts/8flows/24PNGs/13resets/acceptanceassertions/390s+existingboundedfailureobserver/resource/network/artifact/sourcecleanup caps. No appfix or causeclaim."
+  },
+  "expected_presence_proofs": 16,
+  "v3_scope": {
+    "actual_v2": {
+      "run": 49042814792,
+      "job": 150853024890,
+      "primary_bytes": 34081,
+      "primary_sha256": "855ad72fded34eed1876f43cee8d6088c1b3adf8c9fb66460e311de9d3e00071",
+      "observed": "own_alias_ready TIMEOUT,DOMonlinefalse/visible/complete/networkroot1/alias0/imagesempty/loadingtrue;onlyauth_me200+professional_options200,noprofileGET;refused0/malformed0/writes0."
+    },
+    "source_cause": "createNetworkReadLoop pauses while navigator.onLine===false; actualisolatedloopbackbrowser reportsfalse. Reuseacceptedprofile-session-v7 conditional test-onlyowned-origin online adapter;notanapplicationfix.",
+    "adapter": "BeforeownedWEBappinit recordoriginalreportednavigator.onLine;onlyiforiginalfalse definegettertrue;recordmodeled=!before. Noexternalorigin override, event dispatch or network/security grant. Physicalnamespaceisolatednone/sharedloopback+strictdispatch unchanged.",
+    "proofs": "16unique finite presence records for ownsocial/member/directory/ownprofessional per ENES390/1280;before/modeled/after/visible booleans;modeledmust=!before,afterandvisibletrue. All4contexts/8flows/24PNGs/13resets retained.",
+    "font": "PinnedGeist/Vite/Rollupsourceauditfindsallknownfonts alreadyregex-covered;unknownfontremainsdenied. Failureonlyassetextension/pathlength/segments/encodingflags andfixedroute-dispatchdecision plusmax8pageErrorclasses added; no rawpath/errorvalues/messages or new allowance.",
+    "source_audit": {
+      "path": "outputs/dashboard-visual-refresh-20261212/v3/font-audit/PINNED-FONT-ASSET-SOURCE-AUDIT.json",
+      "bytes": 6676,
+      "sha256": "883b266a5a942c33486466c4f9299dee5f661a07f1584f7325407fe7b3c5a415"
+    },
+    "preserved": "SameFE560renderer/app/test/manifest,actualV1tests61andDashboardstrictTSCretained;onlyfreshViteassetbuild+remainingbrowser. Allsource/artifact/resource/time/privacy/dispatch/CORS/provider/cleanupguardsretained."
+  },
+  "v4_scope": {
+    "source_correction": "FE560 api/inbox.ts108+138 requiresGET/messaging/unread,not/inbox/unread;replaceonlywrongreadonlypathinfixture/dispatch/census;zero-countbody/no-storeexistingdecodercompatible.",
+    "edit_diagnostics": "Separateeditclick/namefill/wallfill/Aboutnativeconfirm/clearwall/previewclick/previewheading/scrollawaitmarkers. Failureonlyknowncontrols/expanded/fieldsetdisabled/name-wallsyntheticmatchbooleans/editor/forms/preview/dialogcounts;existingnativeconfirmhandlercounts only,nounhandled-dialogobserverorautoaccept.",
+    "failure_image": "Onefixedfailure-profile.png,ownedapprovedUIrouteonly/no passwordfields,viewport900,5MiB/fileandcombinedpartialnormal+failure20MiB. Screenshot1200ms+abortablewriteunder1500mscapture,parallelDOM/ledger/snapshotwithinexisting2.5sdeadline. No newprivate/runtime/provideraccess.",
+    "artifact_modes": "Successstillrequiresexact24normalPNGs. DedicatedfailuremodeallowsonefixedcompleteCRC/IEND-validatedfailurePNGandonlyexpectedpartialnormalfileswithinexistingbudget;workflowfailureguardthenuploadsONLYfailurePNGfor1day,no logs/source/traces. Missing/incomplete/budgetblockedPNGmeansnoupload.",
+    "fonts": "Exactfive./filesGeistrefsfrompinnedauditrecognizedatowned/assets/files/<knownname>.woff2 onlyasexpectedABORTEDGETs. No fontbody/substitute/networkgrant. FreshbuiltCSS+fiveknownfontflat/nested/packageexistenceandrelativereferencebooleansprinted;fontverificationfalse.",
+    "preserved": "SameFE560/685source,actual61/TSCcredits,4contexts8flows24normalPNGs13resets16presence/allappassertions/resource/time/CORS/privacy/cleanupcaps. Actualown_editcauseUNKNOWN;UI/fontactualvisualreviewpending."
+  }
+}
