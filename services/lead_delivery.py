@@ -37,6 +37,8 @@ MAX_ATTEMPTS = 4
 LEASE_SECONDS = 120
 POLL_SECONDS = 15
 MAX_BATCH = 10
+# Only newly created customer acknowledgements route replies to the public team inbox.
+CUSTOMER_REPLY_TO = "ilovedrrealty@gmail.com"
 PROVIDER_TIMEOUT = httpx.Timeout(connect=3, read=10, write=5, pool=1)
 BACKOFF_SECONDS = (60, 300, 900, 3600)
 CRM_STEPS = ("crm_contact", "crm_tags", "crm_note", "crm_task")
@@ -200,7 +202,7 @@ def enqueue_lead_delivery(db: Session, lead: Lead, property_info: dict | None = 
         message = customer_message(lead.type, lead.name, tracking.get("locale", "en"), public_listing_id=public_id)
         add("customer_email", "resend", {"event_type": lead.type,
             "public_listing_id": str(public_id) if public_id and lead.type == "property_inquiry" else None,
-            "body": {"from": settings.email_from, "to": [recipient], "subject": message.subject,
+            "body": {"from": settings.email_from, "to": [recipient], "reply_to": CUSTOMER_REPLY_TO, "subject": message.subject,
                      "html": message.html, "text": message.text}})
     return rows
 
@@ -246,7 +248,7 @@ def enqueue_signup_delivery(db: Session, user: User, *, locale: str = "en", now:
             add(f"email_{number}", {"from": settings.email_from, "to": [target], "subject": subject, "html": html})
     if recipient:
         message = customer_message("signup", user.display_name, locale)
-        add("customer_email", {"from": settings.email_from, "to": [recipient], "subject": message.subject,
+        add("customer_email", {"from": settings.email_from, "to": [recipient], "reply_to": CUSTOMER_REPLY_TO, "subject": message.subject,
                                "html": message.html, "text": message.text})
     else:
         add("customer_email_configuration", {}, status="failed", code="invalid_customer_email")
