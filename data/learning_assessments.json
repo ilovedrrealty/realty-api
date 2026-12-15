@@ -264,6 +264,78 @@
         3,
         3
       ]
+    },
+    "dr-confotur-evidence-workshop": {
+      "correct": [
+        1,
+        0,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-title-parcel-reconciliation": {
+      "correct": [
+        2,
+        0,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-conditional-funds-workshop": {
+      "correct": [
+        0,
+        2,
+        1
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-finance-fx-workshop": {
+      "correct": [
+        1,
+        2,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-seasonal-rental-lab": {
+      "correct": [
+        1,
+        2,
+        0
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
+    },
+    "dr-closing-cost-control": {
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "option_counts": [
+        3,
+        3,
+        3
+      ]
     }
   }
 }
