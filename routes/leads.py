@@ -343,8 +343,10 @@ def _persist_submission(body: LeadCreate, db: Session, user=None, legacy: bool =
     db.add(lead)
     queued = lead_delivery.enabled()
     try:
-        if queued or body.valuation_subject is not None:
+        if queued or body.valuation_subject is not None or lead.assigned_realtor_id is not None:
             db.flush()
+        if lead.assigned_realtor_id is not None:
+            assignment_notification.record_new_viewing_assignment(db, lead=lead, buyer=user)
         if body.valuation_subject is not None:
             db.add(SellerValuationIntake(lead_id=lead.id, subject=body.valuation_subject.model_dump(mode="json")))
         if queued:

@@ -7,7 +7,7 @@ import re
 import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import httpx
 from fastapi import HTTPException
@@ -156,6 +156,34 @@ def record_event(db, *, actor_id, request_id, request_sha256, source_kind, sourc
                 lambda: build_realtor_assigned_owner_notification(agent.display_name or agent.email,
                     owner_upgraded.display_name or owner_upgraded.email, owner_upgraded.email))
     return event
+
+
+def record_new_viewing_assignment(db, *, lead, buyer):
+    """Record only this new viewing's approved account-agent assignment.
+
+    The viewing route holds its fresh, ordered buyer/agent locks through this
+    transaction. This helper never assigns a role/agent, commits or sends mail.
+    The original-new-lead marker prevents historical or committed lead replay.
+    """
+    if lead.type != "property_inquiry" or lead.viewing_request is None or lead.assigned_realtor_id is None:
+        return None
+    if lead.id is None or lead.id not in db.info.get("new_lead_delivery_ids", set()):
+        raise ValueError("Automatic assignment notice requires the original new viewing transaction")
+    if (buyer is None or buyer.role != "buyer" or buyer.status != "active" or buyer.email_verified is not True
+            or lead.from_user_id != buyer.id or buyer.assigned_realtor_id != lead.assigned_realtor_id):
+        raise HTTPException(409, "Your account assignment changed; refresh before retrying")
+    agent = db.get(User, lead.assigned_realtor_id)
+    if not eligible(agent):
+        raise HTTPException(409, "Your assigned agent is unavailable; contact the Admin team")
+    # Separate server-owned command namespace, tied to this actual new lead.
+    request_id = uuid5(NAMESPACE_URL, "ildr:new-viewing-assignment:v1:" + str(lead.id))
+    prior, request_id, body_hash, source_id, agent_id = prepare_request(
+        db, actor_id=buyer.id, source_kind="lead", source_id=lead.id,
+        agent_id=agent.id, request_id=request_id)
+    if prior is not None:
+        return prior
+    return record_event(db, actor_id=buyer.id, request_id=request_id, request_sha256=body_hash,
+        source_kind="lead", source_id=source_id, previous_agent_id=None, agent=agent, lead=lead)
 
 
 @dataclass(frozen=True)

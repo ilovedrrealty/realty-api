@@ -23,6 +23,7 @@ from models.pending_user import PendingUser
 from models.user import User
 from models.lead import Lead
 from models.lead_delivery import LeadDeliveryJob
+from models.assignment_notification import AssignmentEmailJob, AssignmentEvent
 from models.listing import Listing
 from routes import auth, viewing_requests
 from schemas.auth import RegisterRequest, GoogleAuthRequest
@@ -58,6 +59,8 @@ class SignupViewingRequestTests(unittest.TestCase):
         _fixture.PropertyInquiryTests.tearDownClass.__func__(cls)
 
     def setUp(self):
+        with Session(self.engine) as db:
+            db.query(AssignmentEmailJob).delete(); db.query(AssignmentEvent).delete(); db.commit()
         _fixture.PropertyInquiryTests.setUp(self)
         self.client.cookies.clear()
         p = patch.object(settings, "customer_messages_enabled", True); p.start(); self.addCleanup(p.stop)
@@ -245,6 +248,7 @@ class SignupViewingRequestTests(unittest.TestCase):
             with Session(self.engine) as db:
                 db.get(User, self.user_ids["buyer"]).assigned_realtor_id = None
                 db.get(Listing, self.listings["active"]).assigned_realtor_id = None
+                db.query(AssignmentEmailJob).delete(); db.query(AssignmentEvent).delete()
                 db.query(LeadDeliveryJob).delete(); db.query(Lead).delete()
                 db.query(User).filter(User.id == other_id).delete(); db.commit()
         self.addCleanup(clean)
