@@ -11,7 +11,7 @@ from uuid import uuid4
 import test_professionals as fixtures
 from models.professional_profile import ProfessionalProfile
 from models.user import User
-from sqlalchemy import literal, select
+from sqlalchemy import cast, literal, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 from utils.professional_contacts import professional_contact_expression
@@ -65,12 +65,15 @@ class ProfessionalContactChannelTests(unittest.TestCase):
         with self.engine.connect() as db:
             for vector in CONTRACT["cases"]:
                 with self.subTest(vector=vector["id"]):
-                    published = literal(vector["snapshot"], type_=JSONB)
-                    expressions = [professional_contact_expression(published, channel).label(channel)
-                                   for channel in CONTRACT["options"] if channel]
-                    actual = dict(db.execute(select(*expressions)).one()._mapping)
-                    self.assertEqual(actual, vector["expected"])
-                    self.assertTrue(db.execute(select(professional_contact_expression(published, ""))).scalar_one())
+                    # A JSON bind is not a typed table column under psycopg2;
+                    # cast explicitly and keep each failure's transaction local.
+                    with db.begin_nested():
+                        published = cast(literal(vector["snapshot"], type_=JSONB), JSONB)
+                        expressions = [professional_contact_expression(published, channel).label(channel)
+                                       for channel in CONTRACT["options"] if channel]
+                        actual = dict(db.execute(select(*expressions)).one()._mapping)
+                        self.assertEqual(actual, vector["expected"])
+                        self.assertTrue(db.execute(select(professional_contact_expression(published, ""))).scalar_one())
         with self.assertRaises(ValueError):
             professional_contact_expression(literal({}, type_=JSONB), "unknown")
 
