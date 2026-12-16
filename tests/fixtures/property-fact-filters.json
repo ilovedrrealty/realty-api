@@ -1,0 +1,111 @@
+{
+  "contract": "Declared public facts; scalar empty=any, listed=recorded true, no verified-negative filter.",
+  "construction": [
+    {
+      "value": null,
+      "normalized": ""
+    },
+    {
+      "value": "",
+      "normalized": ""
+    },
+    {
+      "value": " Pre Construction ",
+      "normalized": "pre_construction"
+    },
+    {
+      "value": "UNDER--Construction",
+      "normalized": "under_construction"
+    },
+    {
+      "value": " completed ",
+      "normalized": "completed"
+    },
+    {
+      "value": "﻿Under Construction　",
+      "normalized": "under_construction"
+    },
+    {
+      "value": "pre\t-\nconstruction",
+      "normalized": "pre_construction"
+    },
+    {
+      "value": "pre__construction",
+      "normalized": "pre__construction"
+    },
+    {
+      "value": "off_plan",
+      "normalized": "off_plan"
+    },
+    {
+      "value": "PRECONSTRUCTION",
+      "normalized": "preconstruction"
+    },
+    {
+      "value": "​completed​",
+      "normalized": "​completed​"
+    },
+    {
+      "value": "UnKnOwNK",
+      "normalized": "unknownK"
+    }
+  ],
+  "invalid": [
+    [
+      "seller_financing",
+      "false"
+    ],
+    [
+      "seller_financing",
+      "true"
+    ],
+    [
+      "seller_financing",
+      "0"
+    ],
+    [
+      "seller_financing",
+      " listed"
+    ],
+    [
+      "gated_community",
+      "yes"
+    ],
+    [
+      "gated_community",
+      "LISTED"
+    ],
+    [
+      "tax_exempt",
+      "approved"
+    ],
+    [
+      "tax_exempt",
+      "confotur"
+    ],
+    [
+      "construction_status",
+      "Completed"
+    ],
+    [
+      "construction_status",
+      "under-construction"
+    ],
+    [
+      "construction_status",
+      "off_plan"
+    ],
+    [
+      "construction_status",
+      " completed "
+    ],
+    [
+      "seller_financing[]",
+      "listed"
+    ],
+    [
+      "construction_status[0]",
+      "completed"
+    ]
+  ]
+}

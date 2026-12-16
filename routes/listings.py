@@ -35,6 +35,8 @@ from utils.listing_search import (normalized_location, normalized_location_colum
 from utils.location_quality import public_location, public_coordinate_expression, stage_location_change
 from utils.search_geometry import INVALID_SHAPE, Polygon, Radius, parse_shape
 from utils.listing_dimensions import INVALID_DIMENSIONS, ListingDimensions, parse_listing_dimensions
+from utils.listing_facts import (INVALID_FACTS, ListingFacts,
+    construction_column, parse_listing_facts)
 from utils import listing_room_tour as room_tour
 from services import listing_performance
 from services import listing_writes
@@ -120,6 +122,7 @@ def _apply_listing_filters(
     types: Optional[List[str]] = None,
     search_price=None,
     dimensions: ListingDimensions | None = None,
+    facts: ListingFacts | None = None,
 ):
     """Shared by the item query, the total count, and the aggregate (median/avg)
     queries so they can never drift out of sync with each other."""
@@ -163,6 +166,12 @@ def _apply_listing_filters(
         query = query.filter(or_(Listing.transaction == "rent", and_(*price_conditions)))
     if features:
         query = query.filter(Listing.features.op("@>")(features))
+    if facts is not None:
+        for name in ("seller_financing", "gated_community", "tax_exempt"):
+            if getattr(facts, name) == "listed":
+                query = query.filter(getattr(Listing, name).is_(True))
+        if facts.construction_status:
+            query = query.filter(construction_column(Listing.construction_status) == facts.construction_status)
     return query
 
 
@@ -210,6 +219,19 @@ def _listing_dimensions(
         raise HTTPException(422, INVALID_DIMENSIONS, headers={"Cache-Control": "no-store"}) from None
 
 
+def _listing_facts(
+    request: Request,
+    seller_financing: str = Query("", description="Omit/empty for any; listed requires a recorded true value", json_schema_extra={"enum": ["", "listed"]}),
+    gated_community: str = Query("", description="Omit/empty for any; listed requires a recorded true value", json_schema_extra={"enum": ["", "listed"]}),
+    tax_exempt: str = Query("", description="Listed tax-benefit metadata only, never verified eligibility or approval", json_schema_extra={"enum": ["", "listed"]}),
+    construction_status: str = Query("", description="Omit/empty or pre_construction, under_construction, completed", json_schema_extra={"enum": ["", "pre_construction", "under_construction", "completed"]}),
+) -> ListingFacts:
+    try:
+        return parse_listing_facts(request.query_params.multi_items())
+    except ValueError:
+        raise HTTPException(422, INVALID_FACTS, headers={"Cache-Control": "no-store"}) from None
+
+
 @router.get("", response_model=PublicListingPageResponse)
 def get_active_listings(
     response: Response,
@@ -232,6 +254,7 @@ def get_active_listings(
     exclude_ids: Optional[List[UUID]] = Query(None),
     include_aggregates: bool = Query(True),
     dimensions: ListingDimensions = Depends(_listing_dimensions),
+    facts: ListingFacts = Depends(_listing_facts),
     shape: Radius | Polygon | None = Depends(_spatial_shape),
     db: Session = Depends(get_db),
 ):
@@ -240,7 +263,7 @@ def get_active_listings(
     base = _apply_listing_filters(
         db.query(Listing), purpose=purpose, type=type, region=region,
         min_price=min_price, max_price=max_price, beds=beds, min_roi=min_roi, features=features,
-        locations=locations, types=types, search_price=search_price, dimensions=dimensions,
+        locations=locations, types=types, search_price=search_price, dimensions=dimensions, facts=facts,
     )
     if exclude_ids:
         base = base.filter(~Listing.id.in_(exclude_ids))
@@ -306,6 +329,7 @@ def get_listing_map(
     west: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
     east: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
     dimensions: ListingDimensions = Depends(_listing_dimensions),
+    facts: ListingFacts = Depends(_listing_facts),
     shape: Radius | Polygon | None = Depends(_spatial_shape),
     db: Session = Depends(get_db),
 ):
@@ -323,7 +347,7 @@ def get_listing_map(
     search_price = search_price_expression(price_currency, usd_to_dop, rental_period, purpose) if price_currency else None
     base = _apply_listing_filters(db.query(Listing.id), purpose=purpose, type=type, region=region,
         min_price=min_price, max_price=max_price, beds=beds, min_roi=min_roi, features=features,
-        locations=locations, types=types, search_price=search_price, dimensions=dimensions)
+        locations=locations, types=types, search_price=search_price, dimensions=dimensions, facts=facts)
     base = base.outerjoin(ListingLocationReview, ListingLocationReview.listing_id == Listing.id)
     if exclude_ids:
         base = base.filter(~Listing.id.in_(exclude_ids))

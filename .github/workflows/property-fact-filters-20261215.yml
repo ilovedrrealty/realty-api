@@ -1,0 +1,134 @@
+name: Public declared property-fact filters
+on:
+  push:
+    branches: [codex/property-fact-filters-20261215]
+permissions:
+  contents: read
+concurrency:
+  group: property-fact-filters-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  property-fact-filters:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' &&
+      github.ref == 'refs/heads/codex/property-fact-filters-20261215' &&
+      github.event_name == 'push' && github.event.deleted == false && github.event.forced == false &&
+      github.event.after == github.sha && github.workflow_sha == github.sha && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409
+        env:
+          POSTGRES_USER: property_facts_ci
+          POSTGRES_PASSWORD: synthetic-property-facts-loopback-only
+          POSTGRES_DB: ildr_property_facts_test
+        ports:
+          - 127.0.0.1:55449:5432
+        options: >-
+          --memory=768m --memory-swap=768m --cpus=1
+          --health-cmd="pg_isready -U property_facts_ci -d ildr_property_facts_test"
+          --health-interval=5s --health-timeout=5s --health-retries=12
+    steps:
+      - name: Read the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+      - name: Set up Python
+        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548
+        with:
+          python-version: '3.11'
+      - name: Install existing requirements
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && ! -e .env ]]
+          python -m venv "$RUNNER_TEMP/property-fact-filters-venv"
+          timeout --kill-after=10s 420s "$RUNNER_TEMP/property-fact-filters-venv/bin/python" -I -B -m pip install \
+            --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir \
+            --retries 1 --timeout 30 --requirement requirements.txt
+          "$RUNNER_TEMP/property-fact-filters-venv/bin/python" -I -B -m pip check
+      - name: Exercise declared facts with actual list-map, aggregate and spatial parity
+        timeout-minutes: 6
+        shell: bash
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          CANDIDATE_COMMIT: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$(timeout --kill-after=5s 15s docker inspect --format '{{.HostConfig.Memory}} {{.State.Health.Status}} {{.State.OOMKilled}}' "$PG_CONTAINER")" == '805306368 healthy false' ]]
+          timeout --kill-after=10s 300s env -i \
+            PATH="$PATH" \
+            DATABASE_URL='sqlite+pysqlite:///:memory:' \
+            JWT_SECRET='synthetic-property-fact-filters-ci-only' \
+            SEARCH_FILTER_TEST_DATABASE_URL='postgresql+psycopg2://property_facts_ci:synthetic-property-facts-loopback-only@127.0.0.1:55449/ildr_property_facts_test?connect_timeout=5' \
+            GHL_ENABLED=false GHL_API_KEY='' GHL_LOCATION_ID='' RESEND_API_KEY='' \
+            CUSTOMER_MESSAGES_ENABLED=false LEAD_DELIVERY_ENABLED=false LEAD_DELIVERY_WORKER_ENABLED=false \
+            PUBLIC_ASSISTANT_ENABLED=false PUBLIC_ASSISTANT_CONTACTS_ENABLED=false \
+            INTERNAL_ASSISTANT_ENABLED=false INTERNAL_ASSISTANT_ACTIONS_ENABLED=false PUBLIC_ASSISTANT_GATEWAY_KEY='' \
+            SUPABASE_URL='' SUPABASE_SERVICE_KEY='' PAYPAL_CLIENT_ID='' PAYPAL_CLIENT_SECRET='' \
+            CANDIDATE_COMMIT="$CANDIDATE_COMMIT" RUN_ID="$RUN_ID" \
+            "$RUNNER_TEMP/property-fact-filters-venv/bin/python" -I -B - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          import unittest
+          from sqlalchemy import create_engine, text
+
+          root = Path.cwd().resolve()
+          sys.path.insert(0, str(root))
+          from config import settings
+          assert not (root / '.env').exists()
+          providers_configured = any((settings.resend_api_key, settings.ghl_api_key, settings.ghl_enabled,
+              settings.public_assistant_enabled, settings.public_assistant_contacts_enabled,
+              settings.internal_assistant_enabled, settings.internal_assistant_actions_enabled,
+              settings.public_assistant_gateway_key))
+          assert not providers_configured
+          engine = create_engine(os.environ['SEARCH_FILTER_TEST_DATABASE_URL'])
+          owned = text("SELECT count(*) FROM pg_namespace WHERE nspname ~ '^listing_dimensions_test_[0-9a-f]{32}$'")
+          with engine.connect() as db:
+              assert db.execute(text('SHOW server_version_num')).scalar_one() == '170006'
+              assert db.execute(text('SELECT current_database()')).scalar_one() == 'ildr_property_facts_test'
+              assert db.execute(owned).scalar_one() == 0
+              postgres_started = db.execute(text('SELECT pg_postmaster_start_time()')).scalar_one()
+          result = None
+          try:
+              suite = unittest.TestSuite([
+                  unittest.defaultTestLoader.discover(str(root / 'tests'), pattern='test_listing_dimension_values.py'),
+                  unittest.defaultTestLoader.discover(str(root / 'tests'), pattern='test_listing_fact_filters.py'),
+              ])
+              assert suite.countTestCases() == 22, 'Exactly6 new facts +11 existing HTTP/PG +5 exact dimension cases are expected'
+              assert 'main' not in sys.modules
+              result = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
+          finally:
+              with engine.connect() as db:
+                  remaining = db.execute(owned).scalar_one()
+                  same_start = db.execute(text('SELECT pg_postmaster_start_time()')).scalar_one() == postgres_started
+              engine.dispose()
+              assert remaining == 0, 'Owned listing-dimension fixture schemas must be removed'
+              assert same_start, 'Disposable PostgreSQL must not restart during tests'
+          accepted = (result is not None and result.testsRun == 22 and not result.skipped
+                      and not result.failures and not result.errors and result.wasSuccessful()
+                      and 'main' not in sys.modules)
+          print('PROPERTY_FACT_FILTERS_RESULT ' + json.dumps({
+              'status': 'PASS' if accepted else 'FAIL',
+              'tests': result.testsRun, 'skipped': len(result.skipped),
+              'failures': len(result.failures), 'errors': len(result.errors),
+              'server_version_num': 170006, 'owned_schemas_remaining': remaining,
+              'postgres_same_start': same_start, 'main_imported': 'main' in sys.modules,
+              'production_database': False, 'providers_configured': providers_configured,
+              'fixture_sha256': hashlib.sha256((root / 'tests/fixtures/property-fact-filters.json').read_bytes()).hexdigest(),
+              'commit': os.environ['CANDIDATE_COMMIT'], 'run': os.environ['RUN_ID'],
+          }, sort_keys=True))
+          raise SystemExit(0 if accepted else 1)
+          PY
+          [[ "$(timeout --kill-after=5s 15s docker inspect --format '{{.HostConfig.Memory}} {{.State.Health.Status}} {{.State.OOMKilled}}' "$PG_CONTAINER")" == '805306368 healthy false' ]]
+          printf '%s\n' 'PROPERTY_FACT_FILTERS_NATIVE_EXIT0_POSTGRES_HEALTHY_NON_OOM'
