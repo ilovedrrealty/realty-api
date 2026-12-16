@@ -1,6 +1,7 @@
 """Three native a3 bootstrap regressions, owned synthetic PG schemas only."""
 from contextlib import contextmanager
 import importlib.util
+import json
 import os
 from pathlib import Path
 import unittest
@@ -119,6 +120,44 @@ class ContactBootstrapAcceptance(unittest.TestCase):
             LATERAL aclexplode(COALESCE(c.relacl,acldefault('r',c.relowner))) a
             WHERE c.oid='lead_contact_activity'::regclass AND a.grantee=0""")).scalar_one(), 0)
 
+    def diagnose_canonical_checks(self, db):
+        # Synthetic schema definitions only, never rows or payloads. Keep the
+        # strict source guard unchanged until the actual mismatch is observed.
+        actual = dict(db.execute(text("""SELECT conname,pg_get_expr(conbin,conrelid)
+            FROM pg_constraint WHERE conrelid='lead_contact_activity'::regclass AND contype='c'
+            ORDER BY conname""")).all())
+        expected = self.migration._canonical_checks(db)
+        self.assertEqual(set(actual), set(expected))
+        entries = []
+        for name in sorted(expected):
+            reference, definition = expected[name]
+            if actual[name] == reference:
+                continue
+            entry = {"name": name, "actual_expression": actual[name],
+                "reference_expression": reference, "reference_definition": definition}
+            # Determine whether re-parsing the emitted reference definition on
+            # the same actual relation yields the stored canonical expression.
+            # NOT VALID does not evaluate or alter any retained contact row.
+            try:
+                with db.begin_nested():
+                    db.execute(text("ALTER TABLE lead_contact_activity ADD CONSTRAINT _ildr_contact_expected_diag "
+                        + definition + " NOT VALID"))
+                    reparsed = db.execute(text("""SELECT pg_get_expr(conbin,conrelid) FROM pg_constraint
+                        WHERE conrelid='lead_contact_activity'::regclass AND conname='_ildr_contact_expected_diag'""")).scalar_one()
+                    db.execute(text("ALTER TABLE lead_contact_activity DROP CONSTRAINT _ildr_contact_expected_diag"))
+                entry["reparsed_definition_expression"] = reparsed
+                entry["reparsed_definition_matches_actual"] = reparsed == actual[name]
+            except Exception as error:
+                entry["reparse_error_type"] = type(error).__name__
+            entries.append(entry)
+        report = {"scope": "owned_synthetic_constraint_definitions_only", "actual_checks": len(actual),
+            "expected_checks": len(expected), "mismatches": entries, "source_guard_unchanged": True}
+        encoded = json.dumps(report, ensure_ascii=True, separators=(",", ":"))
+        self.assertLessEqual(len(entries), 6)
+        line = "CONTACT_CANONICAL_CHECK_DIAGNOSTIC " + encoded
+        self.assertLessEqual(len((line + "\n").encode("utf-8")), 16384)
+        print(line, flush=True)
+
     def test_absent_relation_uses_original_creation_and_private_protection(self):
         with self.owned_schema() as (_schema, engine):
             with engine.begin() as db:
@@ -138,6 +177,7 @@ class ContactBootstrapAcceptance(unittest.TestCase):
                 self.assert_private_canonical(db)
                 self.assertEqual(self.rows(db), before)
                 canonical = self.catalog(db)
+                self.diagnose_canonical_checks(db)
                 self.upgrade(db)
                 self.assertEqual(self.catalog(db), canonical)
                 self.assertEqual(self.rows(db), before)

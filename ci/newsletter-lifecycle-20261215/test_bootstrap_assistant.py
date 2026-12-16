@@ -133,9 +133,9 @@ class AssistantBootstrapTests(unittest.TestCase):
             self.assertEqual(after["sequences"],before["sequences"])
             self.upgrade(engine)
             self.assertEqual(self.snapshot(engine,schema),after)
-            for statement in ("DELETE FROM internal_assistant_actions",
-                              "UPDATE internal_assistant_actions SET payload='{\"changed\":true}'::jsonb"):
-                with self.assertRaises(DBAPIError),engine.begin() as db:db.execute(text(statement))
+            for statement,parameters in (("DELETE FROM internal_assistant_actions", {}),
+                    ("UPDATE internal_assistant_actions SET payload=CAST(:payload AS jsonb)", {"payload":'{"changed":true}'})):
+                with self.assertRaises(DBAPIError),engine.begin() as db:db.execute(text(statement),parameters)
             with self.assertRaises(IntegrityError),engine.begin() as db:
                 db.execute(text("""INSERT INTO internal_assistant_actions
                     SELECT :new_id,actor_id,'owner',session_sha256,:new_request,intent_sha256,action,target_id,target_sha256,
@@ -144,7 +144,7 @@ class AssistantBootstrapTests(unittest.TestCase):
             with engine.begin() as db:
                 db.execute(text("UPDATE internal_assistant_actions SET state='executed',result='{}'::jsonb,executed_at=created_at WHERE id=:id"),{"id":identifier})
             with self.assertRaises(DBAPIError),engine.begin() as db:
-                db.execute(text("UPDATE internal_assistant_actions SET result='{\"changed\":true}'::jsonb WHERE id=:id"),{"id":identifier})
+                db.execute(text("UPDATE internal_assistant_actions SET result=CAST(:result AS jsonb) WHERE id=:id"),{"id":identifier,"result":'{"changed":true}'})
             with self.assertRaises(DBAPIError),engine.begin() as db:
                 with patch.object(self.migration,"op",Operations(MigrationContext.configure(db))):self.migration.downgrade()
             REPORTS.append({"case":"assistant_bootstrap_and_repeat","rows_sequences_preserved":True,

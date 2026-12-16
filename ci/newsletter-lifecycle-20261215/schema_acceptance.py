@@ -283,7 +283,11 @@ class NewsletterSchemaAcceptance(unittest.TestCase):
             db.add(AssignmentEmailJob(id=UUID(int=302),event_id=event,kind="lead_assigned_agent",recipient_user_id=agent,
                 payload=payload,payload_sha256=payload_hash,status="pending",attempt_count=0,outcome_uncertain=False,created_at=stamp,updated_at=stamp))
             db.add(LeadDeliveryWorkerState(id=1,last_poll_at=stamp,last_batch_count=0))
-            db.add(SiteSettings(id=1,data={"newsletter_canary":"preserve","lead_delivery_enabled":False},updated_at=stamp))
+            existing_settings = db.get(SiteSettings, 1)
+            self.assertIsNotNone(existing_settings, "The real selected ancestors seed settings row1")
+            self.assertIsInstance(existing_settings.data, dict)
+            existing_settings.data = {**existing_settings.data, "newsletter_canary":"preserve", "lead_delivery_enabled":False}
+            existing_settings.updated_at = stamp
             db.add(ActivityLog(id=UUID(int=303),event_type="synthetic_canary",description="Preserve audit row",created_at=stamp))
             db.commit()
         with engine.begin() as db:
