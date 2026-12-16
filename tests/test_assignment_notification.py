@@ -620,8 +620,10 @@ class AssignmentNotificationTests(unittest.TestCase):
             users = db.execute(text("SELECT id,email,role,status FROM users ORDER BY id")).all()
             self.migration.op = Operations(MigrationContext.configure(db))
             self.migration.downgrade()
-            self.assertEqual(db.execute(text("SELECT count(*) FROM pg_tables WHERE schemaname=:schema"), {"schema": self.schema}).scalar(), 105)
+            # The exact 109-table fixture keeps all 107 non-assignment tables.
+            self.assertEqual(db.execute(text("SELECT count(*) FROM pg_tables WHERE schemaname=:schema"), {"schema": self.schema}).scalar(), 107)
             self.migration.upgrade()
+            self.assertEqual(db.execute(text("SELECT count(*) FROM pg_tables WHERE schemaname=:schema"), {"schema": self.schema}).scalar(), 109)
             after = db.execute(text("SELECT table_name,column_name,data_type,is_nullable,column_default FROM information_schema.columns WHERE table_schema=:schema AND table_name NOT IN ('assignment_events','assignment_email_jobs') ORDER BY table_name,ordinal_position"), {"schema": self.schema}).all()
             self.assertEqual(before, after)
             self.assertEqual(users, db.execute(text("SELECT id,email,role,status FROM users ORDER BY id")).all())
