@@ -1,7 +1,7 @@
 name: Saved home publication visibility
 on:
   push:
-    branches: [codex/saved-home-visibility-20261215]
+    branches: [codex/visibility-assignment-release-20261215]
 permissions:
   contents: read
 concurrency:
@@ -11,7 +11,7 @@ jobs:
   saved-home-visibility:
     if: >-
       github.repository == 'ilovedrrealty/realty-api' &&
-      github.ref == 'refs/heads/codex/saved-home-visibility-20261215' &&
+      github.ref == 'refs/heads/codex/visibility-assignment-release-20261215' &&
       github.event.deleted == false && github.event.forced == false &&
       github.event.after == github.sha && github.workflow_sha == github.sha && github.run_attempt == 1
     runs-on: ubuntu-24.04
