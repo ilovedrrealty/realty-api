@@ -4,6 +4,7 @@ This class makes an isolated model schema and installs the new private guards;
 it does not substitute for the separate genuine106->108 migration census.
 """
 import asyncio
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -65,8 +66,13 @@ class AssignmentNotificationTests(unittest.TestCase):
         cls.engine = create_engine(url, connect_args={"options": "-csearch_path=" + cls.schema, "connect_timeout": 5},
                                   pool_size=12, pool_timeout=5)
         cls.Session = sessionmaker(bind=cls.engine)
-        if len(Base.metadata.tables) != 107:
-            raise AssertionError("Expected current107 modeled tables")
+        # Current models.__init__ registers 107 tables; this fixture explicitly
+        # imports the two legacy trade-contact models as well. Pin the exact
+        # catalog of 109 ORM tables, not the operational/Alembic table census.
+        catalog = sorted(Base.metadata.tables)
+        catalog_sha256 = hashlib.sha256(json.dumps(catalog, separators=(",", ":")).encode()).hexdigest()
+        if len(catalog) != 109 or catalog_sha256 != "e0d37d1df07433e59d82602db67224bafbe71d323f6590e749e3a8636509688e":
+            raise AssertionError("Expected the exact current catalog of 109 ORM tables")
         Base.metadata.create_all(cls.engine)
         path = Path(__file__).resolve().parents[1] / "alembic/versions/f7a9c3e2d114_private_assignment_notifications.py"
         spec = importlib.util.spec_from_file_location("owned_assignment_migration", path)
