@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "contract": "published_contact_channel_v1",
+  "options": [
+    "",
+    "phone",
+    "email",
+    "whatsapp",
+    "website",
+    "no_contact"
+  ],
+  "website_semantics": "ECMAScript-trim then actual case-insensitive https:// prefix; bare prefix and malformed authority count as listed metadata, not usability/reachability. Existing rendered URL helper is unchanged.",
+  "cases": [
+    {
+      "id": "missing",
+      "snapshot": {},
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": true
+      }
+    },
+    {
+      "id": "null_and_nonstring",
+      "snapshot": {
+        "public_phone": null,
+        "public_email": 13,
+        "public_whatsapp": [
+          "+18095550101"
+        ],
+        "website_url": {
+          "url": "https://example.com"
+        }
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": true
+      }
+    },
+    {
+      "id": "blank_ecmascript_whitespace",
+      "snapshot": {
+        "public_phone": " \u00a0",
+        "public_email": "\ufeff",
+        "public_whatsapp": "\t\n",
+        "website_url": "\u1680\u2009\u2028\u202f\u205f\u3000"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": true
+      }
+    },
+    {
+      "id": "phone_only_never_implies_whatsapp",
+      "snapshot": {
+        "public_phone": "+18095550101"
+      },
+      "expected": {
+        "phone": true,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "ascii_formatting",
+      "snapshot": {
+        "public_phone": "(+1) 809-555-0101",
+        "public_whatsapp": "+1 (829) 555-0102"
+      },
+      "expected": {
+        "phone": true,
+        "email": false,
+        "whatsapp": true,
+        "website": false,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "unusable_legacy_fields",
+      "snapshot": {
+        "public_phone": "+1.809.555.0101",
+        "public_whatsapp": "+\u0661\u0668\u0660\u0669\u0665\u0665\u0665\u0660\u0661\u0660\u0661",
+        "public_email": "public@example.com?subject=Hi",
+        "website_url": "https:example.com"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": true
+      }
+    },
+    {
+      "id": "number_bounds_valid",
+      "snapshot": {
+        "public_phone": "+1234567",
+        "public_whatsapp": "+123456789012345"
+      },
+      "expected": {
+        "phone": true,
+        "email": false,
+        "whatsapp": true,
+        "website": false,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "number_bounds_invalid",
+      "snapshot": {
+        "public_phone": "+123456",
+        "public_whatsapp": "+1234567890123456"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": true
+      }
+    },
+    {
+      "id": "email_only",
+      "snapshot": {
+        "public_email": "Public+business@Example.com"
+      },
+      "expected": {
+        "phone": false,
+        "email": true,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "raw_contact_whitespace_not_trimmed",
+      "snapshot": {
+        "public_phone": "\t+18095550101",
+        "public_whatsapp": "+18095550101\n",
+        "public_email": "\u00a0public@example.com"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": true
+      }
+    },
+    {
+      "id": "email_js_whitespace_not_posix",
+      "snapshot": {
+        "public_email": "public\u0085office@example.com"
+      },
+      "expected": {
+        "phone": false,
+        "email": true,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "explicit_whatsapp_only",
+      "snapshot": {
+        "public_whatsapp": "+18095550102"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": true,
+        "website": false,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "website_trim_uppercase",
+      "snapshot": {
+        "website_url": "\ufeff\u00a0 HTTPS://example.com/path \u3000"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": true,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "website_bare_prefix_is_listed",
+      "snapshot": {
+        "website_url": "https://"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": true,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "website_listed_not_a_usable_link_claim",
+      "snapshot": {
+        "website_url": "https://user:password@not a host"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": true,
+        "no_contact": false
+      }
+    },
+    {
+      "id": "website_repaired_backslash_not_listed",
+      "snapshot": {
+        "website_url": "https:\\example.com"
+      },
+      "expected": {
+        "phone": false,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": true
+      }
+    },
+    {
+      "id": "mixed_channels_complement",
+      "snapshot": {
+        "public_phone": "+18095550101",
+        "public_email": "public@example.com#fragment",
+        "public_whatsapp": "bad",
+        "website_url": "http://example.com"
+      },
+      "expected": {
+        "phone": true,
+        "email": false,
+        "whatsapp": false,
+        "website": false,
+        "no_contact": false
+      }
+    }
+  ]
+}

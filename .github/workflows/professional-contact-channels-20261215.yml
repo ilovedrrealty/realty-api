@@ -1,0 +1,125 @@
+name: Published professional contact channel filters
+on:
+  push:
+    branches: [codex/professional-contact-channels-20261215]
+permissions:
+  contents: read
+concurrency:
+  group: professional-contact-channels-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  professional-contact-channels:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' &&
+      github.ref == 'refs/heads/codex/professional-contact-channels-20261215' &&
+      github.event_name == 'push' && github.event.deleted == false && github.event.forced == false &&
+      github.event.after == github.sha && github.workflow_sha == github.sha && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409
+        env:
+          POSTGRES_USER: professional_contacts_ci
+          POSTGRES_PASSWORD: synthetic-professional-contacts-loopback-only
+          POSTGRES_DB: ildr_professional_contacts_test
+        ports:
+          - 127.0.0.1:55449:5432
+        options: >-
+          --memory=768m --memory-swap=768m --cpus=1
+          --health-cmd="pg_isready -U professional_contacts_ci -d ildr_professional_contacts_test"
+          --health-interval=5s --health-timeout=5s --health-retries=12
+    steps:
+      - name: Read the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+      - name: Set up Python
+        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548
+        with:
+          python-version: '3.11'
+      - name: Install existing requirements
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && ! -e .env ]]
+          python -m venv "$RUNNER_TEMP/professional-contact-channels-venv"
+          timeout --kill-after=10s 420s "$RUNNER_TEMP/professional-contact-channels-venv/bin/python" -I -B -m pip install \
+            --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir \
+            --retries 1 --timeout 30 --requirement requirements.txt
+          "$RUNNER_TEMP/professional-contact-channels-venv/bin/python" -I -B -m pip check
+      - name: Exercise published contact predicates and actual HTTP list-map parity
+        timeout-minutes: 6
+        shell: bash
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          CANDIDATE_COMMIT: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$(timeout --kill-after=5s 15s docker inspect --format '{{.HostConfig.Memory}} {{.State.Health.Status}} {{.State.OOMKilled}}' "$PG_CONTAINER")" == '805306368 healthy false' ]]
+          timeout --kill-after=10s 300s env -i \
+            PATH="$PATH" \
+            DATABASE_URL='sqlite+pysqlite:///:memory:' \
+            JWT_SECRET='synthetic-professional-contact-channels-ci-only' \
+            SEARCH_FILTER_TEST_DATABASE_URL='postgresql+psycopg2://professional_contacts_ci:synthetic-professional-contacts-loopback-only@127.0.0.1:55449/ildr_professional_contacts_test?connect_timeout=5' \
+            GHL_ENABLED=false GHL_API_KEY='' GHL_LOCATION_ID='' RESEND_API_KEY='' \
+            CUSTOMER_MESSAGES_ENABLED=false LEAD_DELIVERY_ENABLED=false LEAD_DELIVERY_WORKER_ENABLED=false \
+            SUPABASE_URL='' SUPABASE_SERVICE_KEY='' PAYPAL_CLIENT_ID='' PAYPAL_CLIENT_SECRET='' \
+            CANDIDATE_COMMIT="$CANDIDATE_COMMIT" RUN_ID="$RUN_ID" \
+            "$RUNNER_TEMP/professional-contact-channels-venv/bin/python" -I -B - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          import unittest
+          from sqlalchemy import create_engine, text
+
+          root = Path.cwd().resolve()
+          sys.path.insert(0, str(root))
+          assert not (root / '.env').exists()
+          engine = create_engine(os.environ['SEARCH_FILTER_TEST_DATABASE_URL'])
+          owned = text("SELECT count(*) FROM pg_namespace WHERE nspname ~ '^professional_test_[0-9a-f]{32}$'")
+          with engine.connect() as db:
+              assert db.execute(text('SHOW server_version_num')).scalar_one() == '170006'
+              assert db.execute(text('SELECT current_database()')).scalar_one() == 'ildr_professional_contacts_test'
+              assert db.execute(owned).scalar_one() == 0
+              postgres_started = db.execute(text('SELECT pg_postmaster_start_time()')).scalar_one()
+          result = None
+          try:
+              suite = unittest.TestSuite([
+                  unittest.defaultTestLoader.discover(str(root / 'tests'), pattern='test_professional_contact_channels.py'),
+              ])
+              assert suite.countTestCases() == 5, 'Exactly5 contact-channel HTTP/PostgreSQL tests are expected'
+              assert 'main' not in sys.modules
+              result = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
+          finally:
+              with engine.connect() as db:
+                  remaining = db.execute(owned).scalar_one()
+                  same_start = db.execute(text('SELECT pg_postmaster_start_time()')).scalar_one() == postgres_started
+              engine.dispose()
+              assert remaining == 0, 'Owned professional test schemas must be removed'
+              assert same_start, 'Disposable PostgreSQL must not restart during tests'
+          accepted = (result is not None and result.testsRun == 5 and not result.skipped
+                      and not result.failures and not result.errors and result.wasSuccessful()
+                      and 'main' not in sys.modules)
+          print('PROFESSIONAL_CONTACT_CHANNEL_RESULT ' + json.dumps({
+              'status': 'PASS' if accepted else 'FAIL',
+              'tests': result.testsRun, 'skipped': len(result.skipped),
+              'failures': len(result.failures), 'errors': len(result.errors),
+              'server_version_num': 170006, 'owned_schemas_remaining': remaining,
+              'postgres_same_start': same_start, 'main_imported': 'main' in sys.modules,
+              'production_database': False, 'providers_configured': False,
+              'fixture_sha256': hashlib.sha256((root / 'tests/fixtures/professional-contact-channels.json').read_bytes()).hexdigest(),
+              'commit': os.environ['CANDIDATE_COMMIT'], 'run': os.environ['RUN_ID'],
+          }, sort_keys=True))
+          raise SystemExit(0 if accepted else 1)
+          PY
+          [[ "$(timeout --kill-after=5s 15s docker inspect --format '{{.HostConfig.Memory}} {{.State.Health.Status}} {{.State.OOMKilled}}' "$PG_CONTAINER")" == '805306368 healthy false' ]]
+          printf '%s\n' 'PROFESSIONAL_CONTACT_CHANNEL_NATIVE_EXIT0_POSTGRES_HEALTHY_NON_OOM'

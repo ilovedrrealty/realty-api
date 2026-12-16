@@ -31,6 +31,7 @@ from utils.professional_photos import (MAX_PHOTO_BYTES, prepare_photo, upload_pr
 from utils.limiter import limiter
 from schemas.directory_maps import DirectoryMapSummary, LocationStatus
 from utils.directory_geo import AREA_KEYS, map_summary, professional_mapped_expression, professional_reference_keys
+from utils.professional_contacts import ContactChannel, professional_contact_expression
 
 logger = logging.getLogger(__name__)
 NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
@@ -214,12 +215,14 @@ def _facet_query(query, snapshot, provider_kind=None, property_class=None, work_
 
 
 def _directory_query(db, category=None, area=None, language=None, q=None, location_status="all", map_area="",
-                     provider_kind=None, property_class=None, work_scope=None):
+                     provider_kind=None, property_class=None, work_scope=None, contact_channel=""):
     if len(category or []) > 8 or len(area or []) > 20 or set(category or []) - CATEGORY_IDS or set(area or []) - AREA_IDS or (language and language not in LANGUAGE_IDS):
         raise HTTPException(422, "Unknown or excessive professional filters")
     if map_area and map_area not in AREA_KEYS:
         raise HTTPException(422, "Choose a known map reference area")
     query = _facet_query(_visible(db), ProfessionalProfile.published_data, provider_kind, property_class, work_scope)
+    if contact_channel:
+        query = query.filter(professional_contact_expression(ProfessionalProfile.published_data, contact_channel))
     if category:
         query = query.filter(or_(*(ProfessionalProfile.published_data["category_ids"].contains([value]) for value in set(category))))
     if area:
@@ -242,30 +245,39 @@ def _directory_query(db, category=None, area=None, language=None, q=None, locati
     return query
 
 
+def _single_contact_channel(request):
+    if len(request.query_params.getlist("contact_channel")) > 1:
+        raise HTTPException(422, "Choose one professional contact channel")
+
+
 @router.get("/professionals", response_model=PublicProfessionalPage)
-def directory(category: Optional[list[str]] = Query(None), area: Optional[list[str]] = Query(None),
+def directory(request: Request, category: Optional[list[str]] = Query(None), area: Optional[list[str]] = Query(None),
               language: Optional[str] = Query(None), q: Optional[str] = Query(None, max_length=100),
               location_status: LocationStatus = "all", map_area: str = Query("", max_length=100),
               provider_kind: Optional[list[str]] = Query(None), property_class: Optional[list[str]] = Query(None),
               work_scope: Optional[list[str]] = Query(None),
+              contact_channel: ContactChannel = "",
               limit: int = Query(24, ge=1, le=50), offset: int = Query(0, ge=0, le=10000),
               user=Depends(get_current_user), db: Session = Depends(get_db)):
-    query = _directory_query(db, category, area, language, q, location_status, map_area, provider_kind, property_class, work_scope)
+    _single_contact_channel(request)
+    query = _directory_query(db, category, area, language, q, location_status, map_area, provider_kind, property_class, work_scope, contact_channel)
     total = query.count()
     rows = query.order_by(func.lower(ProfessionalProfile.published_data["business_name"].astext), ProfessionalProfile.id).offset(offset).limit(limit).all()
     return {"items": [_public(row) for row in rows], "total": total, "limit": limit, "offset": offset}
 
 
 @router.get("/professionals/map", response_model=DirectoryMapSummary)
-def professional_map(category: Optional[list[str]] = Query(None), area: Optional[list[str]] = Query(None),
+def professional_map(request: Request, category: Optional[list[str]] = Query(None), area: Optional[list[str]] = Query(None),
                      language: Optional[str] = Query(None), q: Optional[str] = Query(None, max_length=100),
                      location_status: LocationStatus = "all", map_area: str = Query("", max_length=100),
                      provider_kind: Optional[list[str]] = Query(None), property_class: Optional[list[str]] = Query(None),
                      work_scope: Optional[list[str]] = Query(None),
+                     contact_channel: ContactChannel = "",
                      user=Depends(get_current_user), db: Session = Depends(get_db)):
-    query = _directory_query(db, category, area, language, q, location_status, map_area, provider_kind, property_class, work_scope)
-    # Only IDs, declared areas and optional country are read; no contact/name or
-    # unpublished draft fields enter this full-scope aggregate.
+    _single_contact_channel(request)
+    query = _directory_query(db, category, area, language, q, location_status, map_area, provider_kind, property_class, work_scope, contact_channel)
+    # Only IDs, declared areas and optional country enter the aggregate. Contact
+    # filtering stays in SQL against the published snapshot, never draft fields.
     rows = query.with_entities(ProfessionalProfile.id, ProfessionalProfile.published_data["service_area_ids"],
                                ProfessionalProfile.published_data["country_code"].astext).all()
     records = {identifier: (areas, country) for identifier, areas, country in rows}
