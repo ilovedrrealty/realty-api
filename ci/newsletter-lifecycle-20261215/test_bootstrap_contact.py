@@ -121,8 +121,8 @@ class ContactBootstrapAcceptance(unittest.TestCase):
             WHERE c.oid='lead_contact_activity'::regclass AND a.grantee=0""")).scalar_one(), 0)
 
     def diagnose_canonical_checks(self, db):
-        # Synthetic schema definitions only, never rows or payloads. Keep the
-        # strict source guard unchanged until the actual mismatch is observed.
+        # Synthetic schema definitions only, never rows or payloads. Retain the
+        # bounded evidence for PostgreSQL's proven emitted-definition variant.
         actual = dict(db.execute(text("""SELECT conname,pg_get_expr(conbin,conrelid)
             FROM pg_constraint WHERE conrelid='lead_contact_activity'::regclass AND contype='c'
             ORDER BY conname""")).all())
@@ -151,7 +151,7 @@ class ContactBootstrapAcceptance(unittest.TestCase):
                 entry["reparse_error_type"] = type(error).__name__
             entries.append(entry)
         report = {"scope": "owned_synthetic_constraint_definitions_only", "actual_checks": len(actual),
-            "expected_checks": len(expected), "mismatches": entries, "source_guard_unchanged": True}
+            "expected_checks": len(expected), "mismatches": entries, "no_textual_normalization": True}
         encoded = json.dumps(report, ensure_ascii=True, separators=(",", ":"))
         self.assertLessEqual(len(entries), 6)
         line = "CONTACT_CANONICAL_CHECK_DIAGNOSTIC " + encoded
@@ -166,6 +166,13 @@ class ContactBootstrapAcceptance(unittest.TestCase):
                 self.assert_private_canonical(db)
                 self.seed(db)
                 self.assertEqual(len(self.rows(db)), 1)
+                original_catalog, original_rows = self.catalog(db), self.rows(db)
+                # Original absent CREATE stores the original BETWEEN form;
+                # it must remain accepted, not only the emitted/reparsed form.
+                self.upgrade(db)
+                self.assert_private_canonical(db)
+                self.assertEqual(self.catalog(db), original_catalog)
+                self.assertEqual(self.rows(db), original_rows)
 
     def test_populated_actual_bootstrap_reconciles_and_canonical_repeat_preserves_rows(self):
         with self.owned_schema(bootstrap_table=True) as (_schema, engine):
@@ -195,6 +202,8 @@ class ContactBootstrapAcceptance(unittest.TestCase):
             "column_type": ["ALTER TABLE lead_contact_activity ALTER COLUMN note TYPE varchar(1000)"],
             "weaker_check": ["ALTER TABLE lead_contact_activity DROP CONSTRAINT ck_lead_contact_activity_intent",
                 "ALTER TABLE lead_contact_activity ADD CONSTRAINT ck_lead_contact_activity_intent CHECK(char_length(intent_sha256)>0)"],
+            "weaker_note_check": ["ALTER TABLE lead_contact_activity DROP CONSTRAINT ck_lead_contact_activity_note",
+                "ALTER TABLE lead_contact_activity ADD CONSTRAINT ck_lead_contact_activity_note CHECK(note IS NULL OR char_length(note)<=1000)"],
             "foreign_key_delete": ["ALTER TABLE lead_contact_activity DROP CONSTRAINT lead_contact_activity_actor_id_fkey",
                 "ALTER TABLE lead_contact_activity ADD CONSTRAINT lead_contact_activity_actor_id_fkey FOREIGN KEY(actor_id) REFERENCES users(id) ON DELETE CASCADE"],
             "mixed_index_order": ["DROP INDEX ix_lead_contact_activity_page",

@@ -24,10 +24,10 @@ EXPECTED_SOURCE={
     "NEWSLETTER.md":"d2969c0c65e503a0297e7d0c0835778b7dac494b",
     "alembic/versions/f8b2d4e6a109_private_internal_assistant_actions.py":"135b548c866a9d55c02204b6f6fe4e5f25cf1c19",
     "alembic/versions/fb12c7d8e111_signup_interests_and_viewing_requests.py":"8c9bbbbce927a1721a6f7a69ebcd918537d7de8c",
-    "alembic/versions/a3c6e9f214b8_private_lead_contact_activity.py":"2186c93babd688ffdc74aa5597ed5409e3f3344d",
+    "alembic/versions/a3c6e9f214b8_private_lead_contact_activity.py":"0d4c224ecce2c47e83593ee07daf9b11f4e50fd3",
     "ci/newsletter-lifecycle-20261215/test_bootstrap_assistant.py":"081941c087d46575a31f9eaaa732e68855b44938",
     "ci/newsletter-lifecycle-20261215/test_bootstrap_signup.py":"7d8c5b35eceed95909025b6b01a42fd3507f1bf9",
-    "ci/newsletter-lifecycle-20261215/test_bootstrap_contact.py":"b74e70b55d3ba62df7eed0f269ec72524bf57de1",
+    "ci/newsletter-lifecycle-20261215/test_bootstrap_contact.py":"d11f142e2fcb103bebe7af75953d30622a786bb5",
 }
 assert sys.platform=="linux" and sys.flags.isolated and sys.dont_write_bytecode
 assert not (ROOT/".env").exists()

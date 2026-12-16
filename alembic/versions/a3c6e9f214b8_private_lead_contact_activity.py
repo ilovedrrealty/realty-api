@@ -73,6 +73,26 @@ def _canonical_checks(db):
     return expected
 
 
+def _matches_canonical_check(db, table, oid, actual, canonical):
+    original, definition = canonical
+    if actual == original:
+        return True
+    # PostgreSQL's emitted CHECK definition can flatten the nested AND from
+    # BETWEEN when parsed again. Accept only that exact server-derived form,
+    # not hand-normalized SQL or a constraint matched merely by its name.
+    name = "_ildr_contact_expected_" + uuid4().hex
+    quoted = db.dialect.identifier_preparer.quote_identifier(name)
+    # The caller already holds ACCESS EXCLUSIVE on this exact relation. A
+    # savepoint removes the probe even if parsing/reading/dropping raises.
+    with db.begin_nested():
+        db.execute(sa.text("ALTER TABLE " + table + " ADD CONSTRAINT " + quoted
+            + " " + definition + " NOT VALID"))
+        reparsed = db.execute(sa.text("""SELECT pg_get_expr(conbin,conrelid) FROM pg_constraint
+            WHERE conrelid=:oid AND conname=:name"""), {"oid": oid, "name": name}).scalar_one()
+        db.execute(sa.text("ALTER TABLE " + table + " DROP CONSTRAINT " + quoted))
+    return actual == reparsed
+
+
 def _reconcile_existing(db, schema, relation):
     quote = db.dialect.identifier_preparer.quote_identifier
     table = quote(schema) + '."lead_contact_activity"'
@@ -152,7 +172,8 @@ def _reconcile_existing(db, schema, relation):
         _require(names == ["id"], "foreign-key columns")
     _require(seen == set(fixed) and (not checks or set(checks) == _CHECK_NAMES), "constraint set")
     canonical = _canonical_checks(db)
-    _require(all(expression == canonical[name][0] for name, expression in checks.items()), "check expressions")
+    _require(all(_matches_canonical_check(db, table, oid, expression, canonical[name])
+        for name, expression in checks.items()), "check expressions")
     indexes = db.execute(sa.text("""SELECT c.oid,c.relname,c.relkind,c.relpersistence,c.relispartition,c.reloptions,
         c.reltablespace,am.amname,i.indisunique,i.indisprimary,i.indisvalid,i.indisready,i.indislive,
         i.indisclustered,i.indisreplident,i.indisexclusion,i.indnullsnotdistinct,i.indnkeyatts,i.indnatts,
