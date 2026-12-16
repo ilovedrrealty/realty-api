@@ -1,0 +1,96 @@
+name: Private newsletter lifecycle and selected schema acceptance
+on:
+  push:
+    branches: [codex/newsletter-lifecycle-port-20261215]
+permissions:
+  contents: read
+concurrency:
+  group: newsletter-lifecycle-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  newsletter-native:
+    if: >-
+      github.repository == 'ilovedrrealty/realty-api' &&
+      github.ref == 'refs/heads/codex/newsletter-lifecycle-port-20261215' &&
+      github.event_name == 'push' && github.event.deleted == false && github.event.forced == false &&
+      github.event.after == github.sha && github.workflow_sha == github.sha && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: docker.io/library/postgres:17.6@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409
+        env:
+          POSTGRES_USER: newsletter_ci
+          POSTGRES_PASSWORD: synthetic-newsletter-loopback-only
+          POSTGRES_DB: ildr_newsletter_test
+        ports:
+          - 127.0.0.1:55451:5432
+        options: >-
+          --memory=768m --memory-swap=768m --cpus=1
+          --health-cmd="pg_isready -U newsletter_ci -d ildr_newsletter_test"
+          --health-interval=5s --health-timeout=5s --health-retries=12
+    steps:
+      - name: Read the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+      - name: Set up Python
+        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548
+        with:
+          python-version: '3.11'
+      - name: Install existing requirements
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && ! -e .env && -z "$(git status --porcelain)" ]]
+          python -m venv "$RUNNER_TEMP/newsletter-lifecycle-venv"
+          timeout --kill-after=10s 420s "$RUNNER_TEMP/newsletter-lifecycle-venv/bin/python" -I -B -m pip install \
+            --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir \
+            --retries 1 --timeout 30 --requirement requirements.txt
+          "$RUNNER_TEMP/newsletter-lifecycle-venv/bin/python" -I -B -m pip check
+      - name: Run 20 real lifecycle and selected schema checks
+        timeout-minutes: 12
+        shell: bash
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == ilovedrrealty/realty-api && "$GITHUB_EVENT_NAME" == push ]]
+          [[ "$GITHUB_REF" == refs/heads/codex/newsletter-lifecycle-port-20261215 && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 ]]
+          [[ "$(timeout --kill-after=5s 15s docker inspect --format '{{.HostConfig.Memory}} {{.State.Health.Status}} {{.State.OOMKilled}}' "$PG_CONTAINER")" == '805306368 healthy false' ]]
+          mkdir -m 700 "$RUNNER_TEMP/newsletter-lifecycle-home" "$RUNNER_TEMP/newsletter-lifecycle-artifacts"
+          set +e
+          timeout --kill-after=10s 600s env -i \
+            PATH="$PATH" HOME="$RUNNER_TEMP/newsletter-lifecycle-home" \
+            DATABASE_URL='sqlite+pysqlite:///:memory:' JWT_SECRET='synthetic-newsletter-ci-only' \
+            SEARCH_FILTER_TEST_DATABASE_URL='postgresql+psycopg2://newsletter_ci:synthetic-newsletter-loopback-only@127.0.0.1:55451/ildr_newsletter_test?connect_timeout=5' \
+            NEWSLETTER_NATIVE_TESTS='owned-loopback-only' \
+            NEWSLETTER_INTAKE_ENABLED=false NEWSLETTER_CONFIRMATION_DELIVERY_ENABLED=false \
+            GHL_ENABLED=false GHL_API_KEY='' GHL_LOCATION_ID='' RESEND_API_KEY='' \
+            CUSTOMER_MESSAGES_ENABLED=false LEAD_DELIVERY_ENABLED=false LEAD_DELIVERY_WORKER_ENABLED=false \
+            PUBLIC_ASSISTANT_ENABLED=false INTERNAL_ASSISTANT_ENABLED=false INTERNAL_ASSISTANT_ACTIONS_ENABLED=false \
+            PUBLIC_ASSISTANT_CONTACTS_ENABLED=false PUBLIC_ASSISTANT_GATEWAY_KEY='' \
+            SUPABASE_URL='' SUPABASE_SERVICE_KEY='' PAYPAL_CLIENT_ID='' PAYPAL_CLIENT_SECRET='' \
+            CANDIDATE_COMMIT="$GITHUB_SHA" GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+            GITHUB_REPOSITORY="$GITHUB_REPOSITORY" GITHUB_REF="$GITHUB_REF" GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" \
+            NEWSLETTER_RESULT_PATH="$RUNNER_TEMP/newsletter-lifecycle-artifacts/result.json" \
+            "$RUNNER_TEMP/newsletter-lifecycle-venv/bin/python" -I -B ci/newsletter-lifecycle-20261215/run_native.py
+          native_exit=$?
+          set -e
+          [[ "$(timeout --kill-after=5s 15s docker inspect --format '{{.HostConfig.Memory}} {{.State.Health.Status}} {{.State.OOMKilled}}' "$PG_CONTAINER")" == '805306368 healthy false' ]]
+          printf 'NEWSLETTER_NATIVE_EXIT %s POSTGRES_HEALTHY_NON_OOM\n' "$native_exit"
+          [[ "$native_exit" == 0 ]]
+      - name: Preserve finite synthetic acceptance receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: newsletter-native-${{ github.sha }}
+          path: ${{ runner.temp }}/newsletter-lifecycle-artifacts/result.json
+          if-no-files-found: warn
+          retention-days: 7

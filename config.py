@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     ghl_enabled: bool = False
     lead_delivery_enabled: bool = False
     customer_messages_enabled: bool = False
+    newsletter_intake_enabled: bool = False
+    newsletter_confirmation_delivery_enabled: bool = False
     # Separate rollout gates; no model or public contact command is enabled by default.
     public_assistant_enabled: bool = False
     internal_assistant_enabled: bool = False

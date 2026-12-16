@@ -51,3 +51,5 @@ from .native_inbox import (InboxPreference, InboxBlock, InboxConversation, Inbox
 
 from .assignment_notification import AssignmentEvent, AssignmentEmailJob
 from .internal_assistant_action import InternalAssistantAction
+from .newsletter import NewsletterSubscription
+from .trade_contact import TradeContact, TradeContactSource

@@ -26,6 +26,7 @@ from routes import property_network
 from routes import social_groups
 from routes import native_inbox
 from routes import lead_contact_activity
+from routes import newsletter
 from routes import service_workflow
 from routes import service_referral
 from routes import analytics, lead_delivery as lead_delivery_routes, property_management, location_review, owner_leads
@@ -187,12 +188,13 @@ async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     if settings.environment == "production":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
 
 app.include_router(auth.router)
+app.include_router(newsletter.router)
 app.include_router(listings.router)
 app.include_router(upgrade_requests.router)
 app.include_router(admin.router)
