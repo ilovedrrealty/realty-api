@@ -53,7 +53,7 @@ jobs:
             --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir \
             --retries 1 --timeout 30 --requirement requirements.txt
           "$RUNNER_TEMP/newsletter-lifecycle-venv/bin/python" -I -B -m pip check
-      - name: Run 20 real lifecycle and selected schema checks
+      - name: Run 29 real lifecycle, selected schema and bootstrap checks
         timeout-minutes: 12
         shell: bash
         env:

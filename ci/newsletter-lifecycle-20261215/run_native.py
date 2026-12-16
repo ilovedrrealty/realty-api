@@ -1,4 +1,4 @@
-"""Single hosted invocation:20 finite synthetic tests; no production capabilities."""
+"""Single hosted invocation:29 finite synthetic tests; no production capabilities."""
 import hashlib
 import importlib.util
 import json
@@ -22,6 +22,12 @@ EXPECTED_SOURCE={
     "config.py":"8a3f8ad13f34c953f27e834419493dac97984f94",
     "tests/test_newsletter.py":"6f9ad8ee1bcd0f68c91386c62dc4c004ac9c23a1",
     "NEWSLETTER.md":"d2969c0c65e503a0297e7d0c0835778b7dac494b",
+    "alembic/versions/f8b2d4e6a109_private_internal_assistant_actions.py":"135b548c866a9d55c02204b6f6fe4e5f25cf1c19",
+    "alembic/versions/fb12c7d8e111_signup_interests_and_viewing_requests.py":"8c9bbbbce927a1721a6f7a69ebcd918537d7de8c",
+    "alembic/versions/a3c6e9f214b8_private_lead_contact_activity.py":"2186c93babd688ffdc74aa5597ed5409e3f3344d",
+    "ci/newsletter-lifecycle-20261215/test_bootstrap_assistant.py":"f55127a4dd707e07271646db9f741be376c328a7",
+    "ci/newsletter-lifecycle-20261215/test_bootstrap_signup.py":"7d8c5b35eceed95909025b6b01a42fd3507f1bf9",
+    "ci/newsletter-lifecycle-20261215/test_bootstrap_contact.py":"cf97eb1c1f68e797fdcfaac90d2f7557045b809a",
 }
 assert sys.platform=="linux" and sys.flags.isolated and sys.dont_write_bytecode
 assert not (ROOT/".env").exists()
@@ -60,10 +66,11 @@ url=make_url(os.environ["SEARCH_FILTER_TEST_DATABASE_URL"])
 assert url.get_backend_name()=="postgresql" and url.host=="127.0.0.1" and url.port==55451
 assert url.database=="ildr_newsletter_test" and url.username=="newsletter_ci"
 engine=create_engine(url)
-owned=text("SELECT count(*) FROM pg_namespace WHERE nspname ~ '^newsletter_(test|model|fresh|forward)_[0-9a-f]{32}$'")
+owned=text("SELECT count(*) FROM pg_namespace WHERE nspname ~ '^newsletter_(test|model|fresh|forward|assistant)_[0-9a-f]{32}$'")
 roles=("anon","authenticated","service_role")
 nonce="newsletter-ci-"+uuid4().hex
 created=[];result=None;schema_module=None;remaining=None;same_start=False;roles_restored=False;cleanup_ok=False
+bootstrap_case_groups=[]
 with engine.connect() as db:
     assert db.execute(text("SHOW server_version_num")).scalar_one()=="170006"
     assert db.execute(text("SELECT current_database()")).scalar_one()=="ildr_newsletter_test"
@@ -85,6 +92,18 @@ try:
     extra=unittest.defaultTestLoader.loadTestsFromTestCase(schema_module.NewsletterSchemaAcceptance)
     assert extra.countTestCases()==3
     suite.addTests(extra);assert suite.countTestCases()==20
+    for filename,classname in (
+        ("test_bootstrap_assistant.py","AssistantBootstrapTests"),
+        ("test_bootstrap_signup.py","SignupBootstrapCompatibility"),
+        ("test_bootstrap_contact.py","ContactBootstrapAcceptance"),
+    ):
+        spec=importlib.util.spec_from_file_location("newsletter_owned_"+filename[:-3],Path(__file__).with_name(filename))
+        module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+        cases=unittest.defaultTestLoader.loadTestsFromTestCase(getattr(module,classname))
+        assert cases.countTestCases()==3,"Exactly3 frozen bootstrap cases required per class"
+        bootstrap_case_groups.append({"module":filename,"class":classname,"discovered_cases":cases.countTestCases()})
+        suite.addTests(cases)
+    assert len(bootstrap_case_groups)==3 and suite.countTestCases()==29
     assert "main" not in sys.modules
     result=unittest.TextTestRunner(stream=sys.stdout,verbosity=2).run(suite)
 finally:
@@ -105,13 +124,14 @@ finally:
     print("NEWSLETTER_OWNED_CLEANUP "+json.dumps({"owned_schemas_remaining":remaining,"same_postmaster_start":same_start,
         "role_inventory_restored":roles_restored,"public_tables_remaining":public_tables_remaining,
         "created_roles_removed":len(created) if roles_restored else None},sort_keys=True))
-accepted=(result is not None and result.testsRun==20 and result.wasSuccessful() and not result.skipped
+accepted=(result is not None and result.testsRun==29 and result.wasSuccessful() and not result.skipped
     and not result.failures and not result.errors and cleanup_ok and not denied_network and "main" not in sys.modules
-    and schema_module is not None and len(schema_module.REPORTS)==3)
+    and schema_module is not None and len(schema_module.REPORTS)==3 and len(bootstrap_case_groups)==3)
 report={"status":"PASS" if accepted else "FAIL","commit":commit,"run":os.environ["GITHUB_RUN_ID"],
     "tests":result.testsRun if result else None,"skipped":len(result.skipped) if result else None,
     "failures":len(result.failures) if result else None,"errors":len(result.errors) if result else None,
-    "frozen_service_cases":17,"additional_acceptance_cases":3,"postgres_version_num":170006,
+    "expected_tests":29,"frozen_service_cases":17,"additional_acceptance_cases":3,
+    "expected_bootstrap_compatibility_cases":9,"bootstrap_case_groups":bootstrap_case_groups,"postgres_version_num":170006,
     "same_postmaster_start":same_start,"owned_schemas_remaining":remaining,"public_tables_remaining":public_tables_remaining,
     "role_inventory_restored":roles_restored,
     "main_imported":"main" in sys.modules,"python_network_attempts":len(denied_network),"production_database":False,
