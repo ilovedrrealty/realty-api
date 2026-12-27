@@ -11,6 +11,7 @@ from models.listing_location_review import ListingLocationReview
 from utils.location_quality import public_coordinate_expression
 from utils.search_geometry import EARTH_RADIUS_KM, MAX_MAP_LATITUDE, MERCATOR_RADIUS_M, Polygon, Radius
 from utils.canonical_areas import CanonicalGeometry
+from utils.area_associations import RecordedAreaAssociation
 
 
 # PostgreSQL's built-in translate needs no extension or database migration.
@@ -120,3 +121,14 @@ def canonical_area_membership(geometry: CanonicalGeometry):
     return and_(Listing.longitude.between(geometry.west, geometry.east),
                 Listing.latitude.between(geometry.south, geometry.north),
                 or_(*components))
+
+
+def recorded_area_membership(area, association: RecordedAreaAssociation):
+    """Verified public points take precedence; public labels never create points."""
+    if not isinstance(association, RecordedAreaAssociation) or association.area_id != area.id:
+        raise ValueError("RECORDED_AREA_SCOPE_REQUIRED")
+    # SQL NOT(NULL) is unknown: no-review and partial-coordinate rows must reach
+    # the public-label fallback without consulting private candidate coordinates.
+    usable = func.coalesce(spatially_usable(), False)
+    return or_(and_(usable, canonical_area_membership(area.geometry)),
+               and_(~usable, normalized_location_column().in_(association.labels)))

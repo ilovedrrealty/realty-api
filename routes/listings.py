@@ -31,8 +31,9 @@ from utils.share_image import generate_share_image, maybe_regenerate_share_image
 from utils.limiter import limiter
 from utils.listing_constants import ALL_REGIONS
 from utils.listing_search import (normalized_location, normalized_location_column, escape_like, search_price_expression,
-    spatially_usable, spatial_membership, canonical_area_membership)
+    spatially_usable, spatial_membership, canonical_area_membership, recorded_area_membership)
 from utils.canonical_areas import (CanonicalArea, CanonicalAreaUnavailable, INVALID_AREA, resolve_area)
+from utils.area_associations import (RecordedAreaAssociation, INVALID_ASSOCIATION, resolve_association)
 from utils.location_quality import public_location, public_coordinate_expression, stage_location_change
 from utils.search_geometry import INVALID_SHAPE, Polygon, Radius, parse_shape
 from utils.listing_dimensions import INVALID_DIMENSIONS, ListingDimensions, parse_listing_dimensions
@@ -225,7 +226,31 @@ def _canonical_area(
         raise HTTPException(503, "Canonical area data is temporarily unavailable", headers={"Cache-Control": "no-store"}) from None
 
 
-def _restrict_to_canonical_area(base, area):
+def _recorded_area_match(
+    request: Request,
+    area: CanonicalArea | None = Depends(_canonical_area),
+    area_match: Optional[str] = Query(None, description="Explicit recorded_or_verified administrative inventory mode"),
+    area_association_version: Optional[str] = Query(None, description="Exact reviewed public-label association version"),
+) -> RecordedAreaAssociation | None:
+    pairs = request.query_params
+    fields = ("area_match", "area_association_version")
+    family = {key for key in pairs if key in fields or key.startswith(("area_match[", "area_association_version["))}
+    if not family:
+        return None
+    if (area is None or family.difference(fields) or any(len(pairs.getlist(field)) != 1 for field in fields)
+            or "spatial" in pairs):
+        raise HTTPException(422, INVALID_ASSOCIATION, headers={"Cache-Control": "no-store"})
+    try:
+        return resolve_association(area, area_match, area_association_version)
+    except ValueError:
+        raise HTTPException(422, INVALID_ASSOCIATION, headers={"Cache-Control": "no-store"}) from None
+    except CanonicalAreaUnavailable:
+        raise HTTPException(503, "Recorded area data is temporarily unavailable", headers={"Cache-Control": "no-store"}) from None
+
+
+def _restrict_to_canonical_area(base, area, association=None):
+    if association is not None:
+        return base.filter(recorded_area_membership(area, association)), 0
     usable = spatially_usable()
     excluded = base.filter(usable.is_not(True)).with_entities(func.count(Listing.id)).scalar() or 0
     return base.filter(usable, canonical_area_membership(area.geometry)), excluded
@@ -285,6 +310,7 @@ def get_active_listings(
     facts: ListingFacts = Depends(_listing_facts),
     shape: Radius | Polygon | None = Depends(_spatial_shape),
     area: CanonicalArea | None = Depends(_canonical_area),
+    association: RecordedAreaAssociation | None = Depends(_recorded_area_match),
     db: Session = Depends(get_db),
 ):
     response.headers["Cache-Control"] = "no-store"
@@ -303,7 +329,7 @@ def get_active_listings(
         base, excluded = _restrict_to_shape(reviewed, shape)
     elif area is not None:
         reviewed = base.outerjoin(ListingLocationReview, ListingLocationReview.listing_id == Listing.id)
-        base, excluded = _restrict_to_canonical_area(reviewed, area)
+        base, excluded = _restrict_to_canonical_area(reviewed, area, association)
 
     total = base.with_entities(func.count(Listing.id)).scalar() or 0
 
@@ -339,7 +365,7 @@ def get_active_listings(
         median_price=float(median_price) if median_price is not None else None,
         avg_roi=float(avg_roi) if avg_roi is not None else None,
         spatial_excluded_unlocated=excluded,
-        applied_area=area.applied_area() if area is not None else None,
+        applied_area=(association.applied_area(area) if association is not None else area.applied_area()) if area is not None else None,
     )
 
 
@@ -365,6 +391,7 @@ def get_listing_map(
     facts: ListingFacts = Depends(_listing_facts),
     shape: Radius | Polygon | None = Depends(_spatial_shape),
     area: CanonicalArea | None = Depends(_canonical_area),
+    association: RecordedAreaAssociation | None = Depends(_recorded_area_match),
     db: Session = Depends(get_db),
 ):
     """All matching public inventory, independent of card pagination.
@@ -388,6 +415,16 @@ def get_listing_map(
     excluded, areas = None, []
     if shape is not None:
         mapped, excluded = _restrict_to_shape(base, shape)
+    elif area is not None and association is not None:
+        scoped, excluded = _restrict_to_canonical_area(base, area, association)
+        total = scoped.with_entities(func.count(Listing.id)).scalar() or 0
+        usable = func.coalesce(spatially_usable(), False)
+        mapped = scoped.filter(usable)
+        missing = scoped.filter(~usable)
+        location_key = normalized_location_column()
+        groups = missing.filter(or_(ListingLocationReview.listing_id.is_(None), ListingLocationReview.public_precision != "hidden")).with_entities(func.min(func.btrim(Listing.location)), func.count(Listing.id)).group_by(location_key)
+        area_rows = groups.order_by(func.count(Listing.id).desc(), location_key).limit(200).all()
+        areas = [ListingMapArea(location=label, count=amount) for label, amount in area_rows if label]
     elif area is not None:
         mapped, excluded = _restrict_to_canonical_area(base, area)
     else:
@@ -403,7 +440,7 @@ def get_listing_map(
     count, min_lat, min_lng, max_lat, max_lng = mapped.with_entities(func.count(Listing.id),
         func.min(Listing.latitude), func.min(Listing.longitude), func.max(Listing.latitude), func.max(Listing.longitude)).one()
     count = int(count or 0)
-    if shape is not None or area is not None:
+    if shape is not None or (area is not None and association is None):
         total = count
     grouped = sum(area.count for area in areas)
     visible = mapped
@@ -423,7 +460,7 @@ def get_listing_map(
         returned=len(items), limit=limit, truncated=viewport_total > limit,
         bounds=ListingMapBounds(south=min_lat, west=min_lng, north=max_lat, east=max_lng) if count else None,
         spatial_excluded_unlocated=excluded,
-        applied_area=area.applied_area() if area is not None else None)
+        applied_area=(association.applied_area(area) if association is not None else area.applied_area()) if area is not None else None)
 
 
 @router.get("/filter-options", response_model=ListingFilterOptionsResponse)

@@ -309,6 +309,17 @@ class AppliedCanonicalArea(BaseModel):
     version: str
     parent_id: Optional[str]
     level: Literal[2, 3, 4]
+    match_mode: Optional[Literal["recorded_or_verified"]] = None
+    association_version: Optional[Literal["public-area-labels-v1-20261227"]] = None
+
+    @model_serializer(mode="wrap")
+    def omit_inactive_recorded_match(self, serialize):
+        result = serialize(self)
+        if self.match_mode is None:
+            result.pop("match_mode", None)
+        if self.association_version is None:
+            result.pop("association_version", None)
+        return result
 
 
 class SpatialSearchCoverage(BaseModel):
