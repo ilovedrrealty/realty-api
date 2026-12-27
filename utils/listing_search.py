@@ -3,13 +3,14 @@
 from decimal import Decimal
 from math import cos, degrees, radians, sin
 import unicodedata
-from sqlalchemy import Double, and_, case, cast, func, literal
+from sqlalchemy import Double, and_, case, cast, func, literal, or_
 from sqlalchemy.types import UserDefinedType
 
 from models.listing import Listing
 from models.listing_location_review import ListingLocationReview
 from utils.location_quality import public_coordinate_expression
 from utils.search_geometry import EARTH_RADIUS_KM, MAX_MAP_LATITUDE, MERCATOR_RADIUS_M, Polygon, Radius
+from utils.canonical_areas import CanonicalGeometry
 
 
 # PostgreSQL's built-in translate needs no extension or database migration.
@@ -96,3 +97,26 @@ def spatial_membership(shape: Radius | Polygon):
     polygon = cast(literal(f"({vertices})"), _PolygonType())
     return and_(Listing.latitude.between(shape.south, shape.north), Listing.longitude.between(shape.west, shape.east),
                 point.bool_op("<@")(polygon))
+
+
+def canonical_area_membership(geometry: CanonicalGeometry):
+    """Original CRS84 rings, union components minus holes; never Mercator.
+
+    Inclusive outer boundary and excluded hole boundary are intentional and
+    shared by totals/cards/map. Adjacent areas can share an edge; their counts
+    must not be added as though they were a proven disjoint partition.
+    """
+    if not isinstance(geometry, CanonicalGeometry):
+        raise ValueError("CANONICAL_GEOMETRY_REQUIRED")
+    point = func.point(_safe_coordinate(Listing.longitude, 180), _safe_coordinate(Listing.latitude, 90))
+
+    def inside(ring):
+        # Bound immutable validated coordinates as a parameter, not SQL text.
+        vertices = ",".join(f"({lng},{lat})" for lng, lat in ring[:-1])
+        return point.bool_op("<@")(cast(literal(f"({vertices})"), _PolygonType()))
+
+    components = [and_(inside(polygon[0]), *(~inside(hole) for hole in polygon[1:]))
+                  for polygon in geometry.polygons]
+    return and_(Listing.longitude.between(geometry.west, geometry.east),
+                Listing.latitude.between(geometry.south, geometry.north),
+                or_(*components))

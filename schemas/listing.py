@@ -304,14 +304,24 @@ class ListingRoomTourEditorResponse(BaseModel):
     pending_review: Literal["none", "room_photo_tour", "other"]
 
 
+class AppliedCanonicalArea(BaseModel):
+    id: str
+    version: str
+    parent_id: Optional[str]
+    level: Literal[2, 3, 4]
+
+
 class SpatialSearchCoverage(BaseModel):
     spatial_excluded_unlocated: Optional[int] = Field(default=None, ge=0)
+    applied_area: Optional[AppliedCanonicalArea] = None
 
     @model_serializer(mode="wrap")
     def omit_inactive_spatial_coverage(self, serialize):
         result = serialize(self)
         if self.spatial_excluded_unlocated is None:
             result.pop("spatial_excluded_unlocated", None)
+        if self.applied_area is None:
+            result.pop("applied_area", None)
         return result
 
 
