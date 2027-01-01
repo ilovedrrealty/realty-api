@@ -1,10 +1,11 @@
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from schemas.signup_interests import SignupInterest, normalize_signup_interests
 from typing import Optional, Literal
 import uuid
 
 
 class RegisterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     display_name: str = Field(min_length=1, max_length=100)
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)

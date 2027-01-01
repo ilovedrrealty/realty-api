@@ -21,6 +21,7 @@ from utils.security import hash_password, verify_password
 from utils.jwt import create_access_token, TOKEN_EXPIRE_HOURS
 from utils.verification import generate_verification_code
 from utils.email import send_verification_email, send_password_reset_email, send_password_changed_email, send_new_user_notification, CODE_EXPIRE_MINUTES
+from utils.email import VerificationMailUnavailable, require_verification_email_configuration
 from utils.auth import get_current_user
 from utils.limiter import limiter
 from utils.storage import upload_avatar
@@ -31,6 +32,22 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 PENDING_USER_TTL_HOURS = 48
 RESET_TOKEN_EXPIRE_HOURS = 1
+VERIFICATION_MAIL_ERROR_DETAIL = "We could not confirm a verification email. Please wait before requesting another code."
+
+
+def _verification_mail_ready() -> None:
+    try:
+        require_verification_email_configuration()
+    except VerificationMailUnavailable:
+        logger.warning("verification_email_unavailable")
+        raise HTTPException(status_code=503, detail=VERIFICATION_MAIL_ERROR_DETAIL) from None
+
+
+def _send_verification_code(email: str, code: str) -> None:
+    try:
+        send_verification_email(email, code)
+    except VerificationMailUnavailable:
+        raise HTTPException(status_code=503, detail=VERIFICATION_MAIL_ERROR_DETAIL) from None
 
 
 def _notify_verified_signup(db: Session, user: User) -> None:
@@ -62,6 +79,8 @@ def _set_auth_cookie(response: Response, token: str) -> None:
 @router.post("/register", response_model=RegisterResponse, status_code=201)
 @limiter.limit("3/minute")
 def register(request: Request, body: RegisterRequest, db: Session = Depends(get_db)):
+    # Global configuration failure is independent of recipient/account state.
+    _verification_mail_ready()
     # Reject if already a verified user — generic message to prevent email enumeration
     if db.query(User).filter(User.email == body.email).first():
         raise HTTPException(status_code=409, detail="An account with that email already exists")
@@ -103,7 +122,7 @@ def register(request: Request, body: RegisterRequest, db: Session = Depends(get_
         db.add(pending)
 
     db.commit()
-    send_verification_email(body.email, code)
+    _send_verification_code(body.email, code)
     return RegisterResponse(email=body.email)
 
 
@@ -161,6 +180,7 @@ def verify_email(request: Request, body: VerifyRequest, response: Response, db: 
 @router.post("/resend-code", status_code=200)
 @limiter.limit("5/minute")
 def resend_code(request: Request, body: ResendCodeRequest, db: Session = Depends(get_db)):
+    _verification_mail_ready()
     pending = db.query(PendingUser).filter(PendingUser.email == body.email).first()
     if not pending:
         # Either never registered, or already verified — return generic response
@@ -179,7 +199,7 @@ def resend_code(request: Request, body: ResendCodeRequest, db: Session = Depends
     pending.last_code_sent_at = now
     db.commit()
 
-    send_verification_email(pending.email, code)
+    _send_verification_code(pending.email, code)
     return {"message": "Verification code resent"}
 
 
@@ -214,7 +234,7 @@ def me(user: User = Depends(get_current_user)):
         "avatar_url": user.avatar_url,
         "calendly_url": user.calendly_url,
         "paypal_email": user.paypal_email,
-        "has_password": user.password_hash is not None,
+        "has_password": (user.password_hash is not None),
         "has_google": user.google_id is not None,
         "signup_interests": user.signup_interests or [],
     }

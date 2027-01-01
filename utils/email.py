@@ -1,9 +1,82 @@
 from html import escape
+import json
+import logging
+import re
 from urllib.parse import quote, urlparse
 from config import settings
 from pydantic import EmailStr, TypeAdapter
 
 CODE_EXPIRE_MINUTES = 15
+
+_verification_logger = logging.getLogger(__name__)
+_VERIFICATION_ENDPOINT = "https://api.resend.com/emails"
+_VERIFICATION_RESPONSE_LIMIT = 16 * 1024
+_VERIFICATION_PROVIDER_ID = re.compile(r"[A-Za-z0-9_-]{1,200}")
+
+
+class VerificationMailUnavailable(Exception):
+    """A fixed safe failure; provider details never enter the public error."""
+
+    def __init__(self) -> None:
+        super().__init__("verification_email_unavailable")
+
+
+def require_verification_email_configuration() -> None:
+    """Check global readiness without looking up a recipient or changing state."""
+    key = settings.resend_api_key
+    sender = settings.email_from
+    has_key = isinstance(key, str) and bool(key.strip())
+    if settings.environment == "development" and not has_key:
+        return
+    if not has_key or not isinstance(sender, str) or not sender.strip():
+        raise VerificationMailUnavailable()
+
+
+def _verification_unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise VerificationMailUnavailable()
+        result[key] = value
+    return result
+
+
+def _verification_invalid_constant(_):
+    raise VerificationMailUnavailable()
+
+
+def _send_verification_payload(payload: dict) -> None:
+    """One verification-only POST; acknowledgment is distinct from inbox delivery."""
+    import httpx
+
+    try:
+        timeout = httpx.Timeout(connect=3, read=10, write=5, pool=1)
+        transport = httpx.HTTPTransport(retries=0)
+        with httpx.Client(timeout=timeout, follow_redirects=False, transport=transport) as client:
+            with client.stream(
+                "POST", _VERIFICATION_ENDPOINT,
+                headers={"Authorization": f"Bearer {settings.resend_api_key}",
+                         "Content-Type": "application/json"},
+                json=payload,
+            ) as response:
+                if response.status_code not in (200, 201):
+                    raise VerificationMailUnavailable()
+                raw = bytearray()
+                for chunk in response.iter_bytes(chunk_size=4096):
+                    if len(raw) + len(chunk) > _VERIFICATION_RESPONSE_LIMIT:
+                        raise VerificationMailUnavailable()
+                    raw.extend(chunk)
+                value = json.loads(bytes(raw).decode("utf-8", errors="strict"),
+                                   object_pairs_hook=_verification_unique_object,
+                                   parse_constant=_verification_invalid_constant)
+                identifier = value.get("id") if type(value) is dict else None
+                if type(identifier) is not str or not _VERIFICATION_PROVIDER_ID.fullmatch(identifier):
+                    raise VerificationMailUnavailable()
+    except Exception:
+        # A request may already be committed by the provider. Never retry or log
+        # exception text, payload, destination, code, headers or provider body.
+        _verification_logger.warning("verification_email_unconfirmed")
+        raise VerificationMailUnavailable() from None
 
 
 def _is_google_scheduling_url(url: str | None) -> bool:
@@ -362,15 +435,13 @@ def _logo_src() -> str:
 
 
 def send_verification_email(to_email: str, code: str) -> None:
+    require_verification_email_configuration()
+    if settings.environment == "development" and (not isinstance(settings.resend_api_key, str) or not settings.resend_api_key.strip()):
+        _verification_logger.info("verification_email_development_no_delivery")
+        return
     verify_url = f"{settings.landing_url}/verify?email={quote(to_email)}&code={code}"
 
-    if not settings.resend_api_key:
-        print(f"[DEV] Verification code for {to_email}: {code}  |  {verify_url}")
-        return
-
-    import resend
-    resend.api_key = settings.resend_api_key
-    resend.Emails.send({  # type: ignore[attr-defined]
+    _send_verification_payload({
         "from": settings.email_from,
         "to": to_email,
         "subject": "Your I Love DR Realty verification code",
@@ -659,4 +730,3 @@ def send_payout_request_email(
       </table>
     """
     _send(to_email, f"Payout request — {escape(listing_title)}", _email_wrap("Payout request", body))
-
