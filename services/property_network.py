@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timezone
 from uuid import uuid4
 from fastapi import HTTPException
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, case, func, or_
 from models.user import User
 from models.listing import Listing
 from models.property_network import (NetworkProperty as Property, NetworkProject as Project, NetworkProjectMember as Member,
@@ -574,7 +574,7 @@ def post_view(db, user, row, profile):
             "created_at": row.created_at}
 
 
-def wall_posts(db, user, code, number):
+def wall_posts(db, user, code, number, *, media_only=False):
     target, profile = profile_for(db, user, code)
     if profile is None:
         return {"items": [], "total": 0, "page": number, "page_size": PAGE_SIZE}
@@ -583,6 +583,15 @@ def wall_posts(db, user, code, number):
         blocked_authors = db.query(Block.blocked_id).filter(Block.blocker_id == user.id).union(
             db.query(Block.blocker_id).filter(Block.blocked_id == user.id))
         query = query.filter(Post.status == "visible", Post.author_id.notin_(blocked_authors))
+    if media_only:
+        # Keep the original access scope before selecting/counting photo posts.
+        # Legacy JSONB has no array-shape constraint; CASE guards array_length
+        # without relying on PostgreSQL's evaluation order for AND predicates.
+        photo_count = case(
+            (func.jsonb_typeof(Post.media_ids) == "array", func.jsonb_array_length(Post.media_ids)),
+            else_=0,
+        )
+        query = query.filter(photo_count > 0)
     return page(query.order_by(Post.created_at.desc(), Post.id), number, lambda row: post_view(db, user, row, profile))
 
 

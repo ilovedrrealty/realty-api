@@ -338,8 +338,12 @@ def profile_history(user_code: int, page: int = Page, user=Depends(get_current_u
 
 
 @router.get("/profiles/{user_code}/posts")
-def posts(user_code: int, page: int = Page, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    return service.wall_posts(db, user, user_code, page)
+def posts(user_code: int, request: Request, page: int = Page, media_only: bool = Query(default=False),
+          user=Depends(get_current_user), db: Session = Depends(get_db)):
+    if (len(request.query_params.getlist("media_only")) > 1
+            or any(key.startswith("media_only[") for key in request.query_params)):
+        raise HTTPException(422, "Check the profile post filters")
+    return service.wall_posts(db, user, user_code, page, media_only=media_only)
 
 
 @router.post("/profiles/{user_code}/posts", status_code=201)
