@@ -104,7 +104,7 @@ def _authenticate(authentication, budget):
         if db.get_bind().dialect.name != "postgresql" or db.in_transaction() or db.new or db.dirty or db.deleted:
             raise InternalHTTPError(503, "assistant_unavailable")
         db.execute(text("SET TRANSACTION ISOLATION LEVEL READ COMMITTED, READ ONLY"))
-        user = asyncio.run(get_current_user(authentication.request, credentials=authentication.credentials, db=db))
+        user = get_current_user(authentication.request, credentials=authentication.credentials, db=db)
         if user.role not in readers.ROLES:
             raise InternalHTTPError(403, "account_unavailable")
         actor = Actor(user.id, user.role)
@@ -131,7 +131,7 @@ def _csrf(authentication, actor):
     try:
         token = (authentication.credentials.credentials if authentication.credentials is not None
                  else authentication.request.cookies.get("ildr_token"))
-        secret = settings.jwt_secret
+        secret = (settings.jwt_secret)
         if (type(token) is not str or not 1 <= len(token.encode("utf-8")) <= 8192
                 or type(secret) is not str or not 32 <= len(secret.encode("utf-8")) <= 4096):
             raise ValueError("key")

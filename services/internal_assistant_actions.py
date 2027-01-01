@@ -107,7 +107,7 @@ def _session_sha(authentication):
 def _actor(db, authentication, expected_actor, csrf_values, budget):
     from services.internal_assistant_http import Actor, _require_csrf
     budget.checkpoint()
-    actual = asyncio.run(get_current_user(authentication.request, credentials=authentication.credentials, db=db))
+    actual = get_current_user(authentication.request, credentials=authentication.credentials, db=db)
     # FOR SHARE holds current role/status until commit and is compatible with
     # existing listing-event FK KEY SHARE checks. No role/permission is changed.
     user = db.query(User).filter(User.id == actual.id).populate_existing().with_for_update(read=True).first()

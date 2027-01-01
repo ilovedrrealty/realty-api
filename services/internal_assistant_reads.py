@@ -114,7 +114,7 @@ def _current(db, authentication):
                 (not isinstance(authentication.credentials, HTTPAuthorizationCredentials)
                  or authentication.credentials.scheme.lower() != "bearer"))):
         raise InternalReadUnavailable("internal_auth_unavailable")
-    user = asyncio.run(get_current_user(authentication.request, credentials=authentication.credentials, db=db))
+    user = get_current_user(authentication.request, credentials=authentication.credentials, db=db)
     if user.role not in ROLES or user.status != "active" or user.email_verified is not True:
         raise InternalReadUnavailable("internal_auth_unavailable")
     return user
