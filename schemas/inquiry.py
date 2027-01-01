@@ -1,7 +1,8 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional
 from datetime import datetime
 from uuid import UUID
+from utils.phone import normalize_phone
 
 
 class InquiryCreate(BaseModel):
@@ -10,6 +11,8 @@ class InquiryCreate(BaseModel):
     email: EmailStr
     phone: Optional[str] = Field(default=None, max_length=50)
     message: str = Field(max_length=5000)
+
+    _phone = field_validator("phone")(normalize_phone)
 
 
 class InquiryResponse(BaseModel):

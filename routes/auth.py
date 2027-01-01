@@ -16,6 +16,7 @@ from models.pending_user import PendingUser
 from models.lead import Lead
 from models.site_settings import SiteSettings
 from services import lead_delivery
+from services.account_onboarding import account_onboarding
 from schemas.auth import RegisterRequest, RegisterResponse, LoginRequest, VerifyRequest, ResendCodeRequest, TokenResponse, GoogleAuthRequest, UpdateProfileRequest, ChangePasswordRequest, SetPasswordRequest, ForgotPasswordRequest, ResetPasswordRequest
 from utils.security import hash_password, verify_password
 from utils.jwt import create_access_token, TOKEN_EXPIRE_HOURS
@@ -223,7 +224,9 @@ def login(request: Request, body: LoginRequest, response: Response, db: Session 
 
 
 @router.get("/me")
-def me(user: User = Depends(get_current_user)):
+def me(response: Response, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    response.headers.update({"Cache-Control": "no-store", "Pragma": "no-cache", "Vary": "Cookie, Authorization"})
+    onboarding = account_onboarding(db, user)
     return {
         "id": str(user.id),
         "user_code": user.user_code,
@@ -236,7 +239,8 @@ def me(user: User = Depends(get_current_user)):
         "paypal_email": user.paypal_email,
         "has_password": (user.password_hash is not None),
         "has_google": user.google_id is not None,
-        "signup_interests": user.signup_interests or [],
+        "signup_interests": onboarding.selected_types,
+        "account_onboarding": onboarding.model_dump(mode="json"),
     }
 
 
@@ -273,9 +277,14 @@ async def upload_user_avatar(
 @limiter.limit("20/minute")
 def update_profile(request: Request, body: UpdateProfileRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     user.display_name = body.display_name.strip()
-    user.phone = body.phone.strip() if body.phone else None
-    user.calendly_url = body.calendly_url.strip() if body.calendly_url else None
-    user.paypal_email = body.paypal_email.strip() if body.paypal_email else None
+    # Omission is an unrelated profile edit, not a request to erase a legacy
+    # number. Explicit null/blank clears; an explicit replacement is normalized.
+    if "phone" in body.model_fields_set:
+        user.phone = body.phone
+    if "calendly_url" in body.model_fields_set:
+        user.calendly_url = body.calendly_url.strip() if body.calendly_url else None
+    if "paypal_email" in body.model_fields_set:
+        user.paypal_email = body.paypal_email.strip() if body.paypal_email else None
     db.commit()
     db.refresh(user)
     return {"display_name": user.display_name, "phone": user.phone, "calendly_url": user.calendly_url}
