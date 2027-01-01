@@ -5,6 +5,7 @@ import re
 from urllib.parse import quote, urlparse
 from config import settings
 from pydantic import EmailStr, TypeAdapter
+from utils.dashboard_urls import DASHBOARD_ENTRY_URL
 
 CODE_EXPIRE_MINUTES = 15
 
@@ -214,7 +215,7 @@ def send_realtor_assigned_owner_email(to_email: str, realtor_name: str, owner_na
       </div>
       <table cellpadding="0" cellspacing="0" style="margin-bottom:28px">
         <tr><td>
-          <a href="{settings.landing_url}/dashboard" style="display:inline-block;background:#00102e;color:#ffffff;text-decoration:none;font-weight:700;font-size:14.5px;padding:13px 30px;border-radius:8px">
+          <a href="{DASHBOARD_ENTRY_URL}" style="display:inline-block;background:#00102e;color:#ffffff;text-decoration:none;font-weight:700;font-size:14.5px;padding:13px 30px;border-radius:8px">
             Go to Dashboard &rarr;
           </a>
         </td></tr>
@@ -282,7 +283,7 @@ def build_lead_notification(lead, property_info: dict | None = None) -> tuple[st
         property_block = f"""
       <p style="margin:16px 0 6px;font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em">Property</p>
       <a href="{prop_url}" style="color:#0b63ab;font-size:13.5px;font-weight:600;text-decoration:none">{prop_title} &rarr;</a>"""
-    dashboard_url = f"{settings.landing_url}/dashboard"
+    dashboard_url = f"{DASHBOARD_ENTRY_URL}"
     body = f"""
       <h2 style="margin:0 0 4px;color:#00102e;font-size:20px;font-weight:700">New lead captured</h2>
       <p style="margin:0 0 20px;color:#888;font-size:13px">{type_label}</p>
@@ -339,7 +340,7 @@ def send_realtor_lead_assigned_email(
         property_block = f"""
       <p style="margin:16px 0 6px;font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em">Property</p>
       <a href="{prop_url}" style="color:#0b63ab;font-size:13.5px;font-weight:600;text-decoration:none">{prop_title} &rarr;</a>"""
-    dashboard_url = f"{settings.landing_url}/dashboard"
+    dashboard_url = f"{DASHBOARD_ENTRY_URL}"
     body = f"""
       <h2 style="margin:0 0 4px;color:#00102e;font-size:20px;font-weight:700">You have a new lead</h2>
       <p style="margin:0 0 20px;color:#888;font-size:13px">Hi {escape(realtor_name)}, a lead has been assigned to you.</p>
@@ -614,7 +615,7 @@ def send_owner_new_booking_email(
     check_out: str,
     guests: int,
 ) -> None:
-    dashboard_url = f"{settings.landing_url}/dashboard"
+    dashboard_url = f"{DASHBOARD_ENTRY_URL}"
     body = f"""
       <h2 style="margin:0 0 4px;color:#00102e;font-size:20px;font-weight:700">New booking request</h2>
       <p style="margin:0 0 20px;color:#888;font-size:13px">Hi {escape(owner_name)}, someone wants to book your property.</p>
@@ -676,7 +677,7 @@ def send_admin_payout_failed_email(
     payout_email: str,
     payout_amount: float,
 ) -> None:
-    dashboard_url = f"{settings.landing_url}/dashboard"
+    dashboard_url = f"{DASHBOARD_ENTRY_URL}"
     body = f"""
       <h2 style="margin:0 0 4px;color:#00102e;font-size:20px;font-weight:700">Automatic payout failed</h2>
       <p style="margin:0 0 16px;color:#888;font-size:13px">The nightly payout cron could not release funds for the following booking.</p>
@@ -708,7 +709,7 @@ def send_payout_request_email(
     total_price: float,
     payout_amount: float,
 ) -> None:
-    dashboard_url = f"{settings.landing_url}/dashboard"
+    dashboard_url = f"{DASHBOARD_ENTRY_URL}"
     body = f"""
       <h2 style="margin:0 0 4px;color:#00102e;font-size:20px;font-weight:700">Payout request received</h2>
       <p style="margin:0 0 20px;color:#888;font-size:13px">An owner or realtor is requesting a manual payout for a failed booking payout.</p>
